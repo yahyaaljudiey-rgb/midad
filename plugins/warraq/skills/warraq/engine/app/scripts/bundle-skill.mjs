@@ -50,6 +50,9 @@ const sha = execSync('git rev-parse --short HEAD', { cwd: ROOT }).toString().tri
 // (نسخةٌ من تعديلاتٍ لم تُحفظ: بختمٍ زمني، فيُعيد setup نسخها)
 const dirty = execSync('git status --porcelain -- app skill', { cwd: ROOT }).toString().trim() ? '+' + new Date().toISOString().replace(/\D/g, '').slice(0, 14) : '';
 const VERSION = `${pkg.version}-${sha}${dirty}`;
+// رقم إصدار الإضافة يزيد مع كل إيداع (1.0.<عدد الإيداعات>)، فيصل التحديث إلى من ثبّتها
+const count = execSync('git rev-list --count HEAD', { cwd: ROOT }).toString().trim();
+const PLUGIN_VERSION = pkg.version.split('.').slice(0, 2).join('.') + '.' + count;
 
 // ١) المهارة (يُبقى .git في مجلد الإخراج إن كان مستودعاً)
 fs.rmSync(path.join(OUT, 'plugins'), { recursive: true, force: true });
@@ -80,7 +83,7 @@ fs.writeFileSync(path.join(SKILL, 'references', 'styles.md'), md);
 const meta = {
   name: 'warraq',
   description: 'ورّاق: إخراج كتب التراث العربي والإسلامي PDF وWord بأساليب دور النشر — Typeset Arabic heritage books into print-ready PDF and Word',
-  version: pkg.version,
+  version: PLUGIN_VERSION,
   author: { name: 'Yahya Aljudiey' },
   homepage: 'https://github.com/yahyaaljudiey-rgb/warraq-skill',
   license: 'MIT',
@@ -91,7 +94,7 @@ fs.writeFileSync(path.join(PLUGIN, '.claude-plugin', 'plugin.json'), JSON.string
 fs.mkdirSync(path.join(OUT, '.claude-plugin'), { recursive: true });
 fs.writeFileSync(
   path.join(OUT, '.claude-plugin', 'marketplace.json'),
-  JSON.stringify({ name: 'warraq', owner: { name: 'Yahya Aljudiey' }, metadata: { description: meta.description }, plugins: [{ name: 'warraq', source: './plugins/warraq', description: meta.description, version: pkg.version }] }, null, 2) + '\n',
+  JSON.stringify({ name: 'warraq', owner: { name: 'Yahya Aljudiey' }, metadata: { description: meta.description }, plugins: [{ name: 'warraq', source: './plugins/warraq', description: meta.description, version: PLUGIN_VERSION }] }, null, 2) + '\n',
 );
 for (const f of ['README.md', 'LICENSE']) {
   const src = path.join(ROOT, 'skill', f);
@@ -99,4 +102,4 @@ for (const f of ['README.md', 'LICENSE']) {
 }
 
 const size = execSync(`du -sh "${OUT}" --exclude=.git`).toString().split('\t')[0];
-console.log(`✓ ${OUT}  (المحرّك ${VERSION}، ${size})`);
+console.log(`✓ ${OUT}  (الإضافة ${PLUGIN_VERSION}، المحرّك ${VERSION}، ${size})`);
