@@ -95,6 +95,11 @@ fs.writeFileSync(
   path.join(OUT, '.claude-plugin', 'marketplace.json'),
   JSON.stringify({ name: 'warraq', owner: { name: 'Yahya Aljudiey' }, metadata: { description: meta.description }, plugins: [{ name: 'warraq', source: './plugins/warraq', description: meta.description, version: PLUGIN_VERSION }] }, null, 2) + '\n',
 );
+if (fs.existsSync(path.join(ROOT, 'skill', 'media'))) {
+  fs.rmSync(path.join(OUT, 'media'), { recursive: true, force: true });
+  fs.mkdirSync(path.join(OUT, 'media'), { recursive: true });
+  copyTree(path.join(ROOT, 'skill', 'media'), path.join(OUT, 'media'));
+}
 for (const f of ['README.md', 'LICENSE']) {
   const src = path.join(ROOT, 'skill', f);
   if (fs.existsSync(src)) fs.copyFileSync(src, path.join(OUT, f));

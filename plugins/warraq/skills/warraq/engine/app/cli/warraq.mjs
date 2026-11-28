@@ -6,6 +6,7 @@
 //   warraq toc <رقم> [--depth n]             فهرس الكتاب بصفحات المصدر (لاختيار عيّنةٍ من كلام المؤلف أو بابٍ بعينه)
 //   warraq preview <ملف.pdf> <صفحات>        صور صفحاتٍ للنظر فيها (1,5,10-12 أو last) — يحتاج pdftoppm
 //   warraq styles                            الأساليب المتاحة
+//   warraq cover <رقم | ملف> [خيارات]        غلافٌ خارجيٌّ كامل للمطبعة (الوجه والكعب والظهر)؛ --all: كل التصاميم لتختار
 //   warraq render <رقم | ملف.docx | ملف.pdf>  تنضيد كتابٍ من «تراث» (مجلداً أو جزءاً منه) أو ملفٍ إلى PDF وWord
 //   warraq doctor                            هل كل ما يلزم مثبّت؟
 //
@@ -24,6 +25,9 @@
 //   --indexes <أنواع>    الفهارس الفنية في آخر الكتاب: quran,hadith,poetry أو all
 //   --compact            أقل الصفحات: لا يبدأ بابٌ ولا قسمٌ صفحةً جديدة، ولا فواصل الملف (للكتيّبات والطباعة بالصفحة)
 //   --word <k=v,…>       خيارات قراءة ملف Word: toc=file (فهرس الملف بدل فهرس ورّاق)، matn=sep|label|box|none…
+//   --cover [تصميم]      ومعه غلافٌ خارجي بعرض كعبٍ من عدد صفحاته (والأصل تصميمٌ يناسب الأسلوب)
+// خيارات cover: --design tajlid|girih|kufi|zellij|sarlawh|hibr، --palette رقم، --pages عدد، --paper وزن الورق (٧٠)،
+//   --spine مم، --isbn رقم، --blurb «نبذة الظهر»، --page مقاس، --all (صفحة تصاميمٍ للاختيار)، --no-marks
 //   --print <تسلسل>      صفحات البداية في نسخة الطباعة (تُفعّلها). الأصل: half,blank,cover,blank,basmala,blank
 //                        (كلٌّ في صفحةٍ فردية والمتن فردية)؛ والأنواع blank وhalf وcover وbasmala
 //   --json               التقرير بصيغة JSON (للبرامج)
@@ -40,7 +44,8 @@ for (let i = 1; i < argv.length; i++) {
   if (!a.startsWith('--')) pos.push(a);
   else {
     const k = a.slice(2);
-    if (['pdf', 'docx', 'json', 'help', 'ignore-breaks', 'compact'].includes(k)) opt[k] = true;
+    if (['pdf', 'docx', 'json', 'help', 'ignore-breaks', 'compact', 'all', 'no-marks'].includes(k)) opt[k] = true;
+    else if (k === 'cover' && (!argv[i + 1] || argv[i + 1].startsWith('--'))) opt.cover = 'auto';
     else if (k === 'set') opt.set.push(argv[++i]);
     else opt[k] = argv[++i];
   }
@@ -123,6 +128,102 @@ async function preview() {
   if (JSON_OUT) return console.log(JSON.stringify({ ok: true, pages: total, images: made }));
   say(`${made.length} صورة من ${total} صفحة:`);
   for (const f of made) say('  ' + f);
+}
+
+const NAMED_PAGES = { a4: [210, 297], a5: [148, 210], a6: [105, 148], b5: [176, 250], pocket: [120, 170], royal: [170, 240] };
+const pageMm = (v) => NAMED_PAGES[String(v).toLowerCase()] || (/^(\d{2,3})\s*[x×*]\s*(\d{2,3})$/i.exec(String(v)) || []).slice(1).map(Number);
+
+/** بيانات الغلاف من بيانات الكتاب: العنوان والمؤلف (بلا تاريخ وفاته) والمحقق والناشر */
+function coverBook(cover, name, label) {
+  const c = cover || {};
+  return {
+    title: c.title || name || '',
+    subtitle: c.subtitle || '',
+    // الاسم وحده بلا ألقابٍ ولا تاريخ (ما قبل أول فاصلة)
+    author: String(c.author || '').replace(/\s*\(ت\s*[^)]*\)\s*/g, ' ').split(/[،,]/)[0].trim(),
+    editor: String(c.editor || '').split(/\s+-\s+/).slice(0, 2).join(' و'),
+    editorLabel: c.editorLabel || 'تحقيق',
+    authorLabel: c.authorLabel || 'تأليف',
+    publisher: String(c.publisher || '').split(/[،,]/)[0].trim(),
+    vol: label || '',
+    blurb: opt.blurb || '',
+  };
+}
+
+/** يكتب الغلاف (PDF للمطبعة، وصورة الوجه) ويعيد وصفه */
+async function writeCover({ book, design, trim, pages, styleId, outDir, base0 }) {
+  const { renderCover } = await import('../lib/cover-render.js');
+  const r = await renderCover({ book, design: design === 'auto' ? '' : design, styleId, trim, pages, paper: +opt.paper || 70, spineMm: opt.spine != null ? +opt.spine : undefined, palette: opt.palette, isbn: opt.isbn, marks: !opt['no-marks'] });
+  const pdf = path.join(outDir, base0 + ' - الغلاف.pdf');
+  const png = path.join(outDir, base0 + ' - الغلاف.png');
+  fs.writeFileSync(pdf, r.pdf);
+  fs.writeFileSync(png, r.front);
+  if (r.meta.overflow.length) say(`  تنبيه: في الغلاف ما لم يسعه مكانه (${r.meta.overflow.join('، ')}): اختصر النص أو اختر تصميماً آخر`);
+  return { pdf, png, ...r.meta };
+}
+
+async function cover(base) {
+  const { DESIGNS } = await import('../shared/cover-art.js');
+  const src = pos[0] || '';
+  let info;
+  let estimate = 0;
+  if (/\.(docx|pdf)$/i.test(src)) {
+    const imp = await importFile(base, src, 'books');
+    info = { cover: imp.cover, name: imp.name };
+    estimate = Math.round(imp.pages.length * 1.4);
+  } else if (src) {
+    const b = await getJson(base, '/api/book?id=' + encodeURIComponent(src));
+    info = { cover: b.cover, name: b.name };
+    const v = opt.vol && b.volumes ? b.volumes.find((x) => String(x.vol) === String(opt.vol)) : null;
+    estimate = Math.round((v ? v.pages : b.totalPages) * 1.5);
+  } else die('رقم الكتاب أو ملفه مطلوب: warraq cover 8889 --design tajlid');
+  const label = opt.vol ? volLabel(opt.vol) : '';
+  const book = coverBook(info.cover, info.name, label);
+  const pages = +opt.pages || estimate;
+  const m = opt.page ? pageMm(opt.page) : [170, 240];
+  if (!m || m.length !== 2) die('--page: a4 أو a5 أو a6 أو b5 أو pocket أو عرض×ارتفاع');
+  const trim = { w: m[0], h: m[1] };
+  const outDir = path.resolve(opt.out || '.');
+  fs.mkdirSync(outDir, { recursive: true });
+  const base0 = String(opt.name || book.title + (label ? ' - ' + label : '')).replace(/[\\/:*?"<>|]+/g, ' ').trim().slice(0, 120) || 'book';
+  if (opt.all) {
+    // كل التصاميم بتنويعاتها: صورة وجهٍ لكلٍّ منها، وصفحةٌ تجمعها للاختيار
+    const { renderCover } = await import('../lib/cover-render.js');
+    const dir = path.join(outDir, base0 + ' - تصاميم الغلاف');
+    fs.mkdirSync(dir, { recursive: true });
+    const made = [];
+    for (const d of Object.keys(DESIGNS)) {
+      const r = await renderCover({ book, design: d, trim, pages, paper: +opt.paper || 70, palette: opt.palette, marks: false });
+      const f = path.join(dir, `${d}.png`);
+      fs.writeFileSync(f, r.front);
+      made.push({ design: d, name: DESIGNS[d].name, palette: r.meta.palette, file: f });
+    }
+    const sheet = path.join(dir, 'كل التصاميم.png');
+    await contactSheet(made, sheet);
+    if (JSON_OUT) return console.log(JSON.stringify({ ok: true, sheet, designs: made }));
+    say(`صفحة التصاميم: ${sheet}`);
+    for (const x of made) say(`  ${x.design.padEnd(8)} ${x.name} (التنويع ${x.palette})  ${x.file}`);
+    say('اختر تصميماً ثم: warraq cover ' + (src || '…') + ' --design <الاسم> [--palette رقم]');
+    return;
+  }
+  const c = await writeCover({ book, design: opt.design || 'auto', trim, pages, styleId: opt.style || '', outDir, base0 });
+  if (JSON_OUT) return console.log(JSON.stringify({ ok: true, ...c, pages }));
+  say(`✓ غلاف «${DESIGNS[c.design].name}» (التنويع ${c.palette}): ${c.widthMm}×${c.heightMm} مم، الكعب ${c.spineMm} مم لـ${pages} صفحة${opt.pages ? '' : ' (تقديراً؛ --pages للعدد الصحيح)'}`);
+  say('  ' + c.pdf + '\n  ' + c.png);
+}
+
+/** صفحةٌ واحدة تجمع صور التصاميم بأسمائها (للاختيار بالنظر) */
+async function contactSheet(items, file) {
+  const { chromium } = await import('playwright-core');
+  const b = await chromium.launch(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {});
+  try {
+    const p = await b.newPage({ viewport: { width: 1500, height: 1100 } });
+    const cards = items.map((x) => `<figure><img src="data:image/png;base64,${fs.readFileSync(x.file).toString('base64')}"><figcaption>${x.name}<small>${x.design}</small></figcaption></figure>`).join('');
+    await p.setContent(`<html dir="rtl"><body style="margin:0;background:#e9e7e2;font:22px serif"><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:28px;padding:32px">${cards}</div><style>figure{margin:0;text-align:center}img{width:100%;box-shadow:0 6px 18px rgba(0,0,0,.25)}figcaption{margin-top:10px}small{display:block;font:14px monospace;color:#555}</style></body></html>`);
+    await p.screenshot({ path: file, fullPage: true });
+  } finally {
+    await b.close();
+  }
 }
 
 async function styles() {
@@ -384,6 +485,13 @@ async function render(base) {
     docx = docxFootnotes(buf);
   }
 
+  // الغلاف الخارجي بعدد صفحات الكتاب المنضَّد ومقاسه
+  if (opt.cover) {
+    const c = await writeCover({ book: coverBook(cover, name, label), design: opt.cover, trim: { w: settings.page.w, h: settings.page.h }, pages: layout.pageCount, styleId: settings.styleId, outDir, base0 });
+    files.cover = c.pdf;
+    files.coverFront = c.png;
+  }
+
   // ٥) التقرير
   const q = qualityIssues(pp);
   const report = {
@@ -480,7 +588,7 @@ async function doctor() {
   if (!checks.every((c) => c.ok)) process.exit(1);
 }
 
-const HELP = fs.readFileSync(new URL(import.meta.url), 'utf8').split('\n').slice(1, 34).map((l) => l.replace(/^\/\/ ?/, '')).join('\n');
+const HELP = fs.readFileSync(new URL(import.meta.url), 'utf8').split('\n').slice(1, 38).map((l) => l.replace(/^\/\/ ?/, '')).join('\n');
 if (!cmd || cmd === 'help' || cmd === '--help' || cmd === '-h' || opt.help) {
   console.log(HELP);
   process.exit(0);
@@ -488,10 +596,10 @@ if (!cmd || cmd === 'help' || cmd === '--help' || cmd === '-h' || opt.help) {
 if (cmd === 'styles') await styles();
 else if (cmd === 'doctor') await doctor();
 else if (cmd === 'preview') await preview();
-else if (['search', 'info', 'toc', 'render'].includes(cmd)) {
+else if (['search', 'info', 'toc', 'render', 'cover'].includes(cmd)) {
   const s = await startServer().catch((e) => die(e.message));
   try {
-    await { search, info, toc, render }[cmd](s.base);
+    await { search, info, toc, render, cover }[cmd](s.base);
   } catch (e) {
     die(e.message || String(e));
   } finally {
