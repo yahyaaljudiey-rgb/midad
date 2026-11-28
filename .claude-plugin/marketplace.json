@@ -1,0 +1,14 @@
+{
+  "name": "warraq",
+  "owner": {
+    "name": "Yahya Aljudiey"
+  },
+  "plugins": [
+    {
+      "name": "warraq",
+      "source": "./plugins/warraq",
+      "description": "ورّاق: إخراج كتب التراث العربي والإسلامي PDF وWord بأساليب دور النشر — Typeset Arabic heritage books into print-ready PDF and Word",
+      "version": "1.0.1"
+    }
+  ]
+}

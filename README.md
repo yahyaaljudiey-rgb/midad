@@ -1,0 +1,61 @@
+<div dir="rtl">
+
+# ورّاق — مهارة Claude لإخراج كتب التراث
+
+تقول لـClaude: «أخرج لي الفتح المبين بشرح الأربعين بأسلوب حِبر، PDF وWord»، فيبحث عن الكتاب في
+[تراث](https://turath.io) (أكثر من ٨٥٠٠ كتاب)، ويختار الطبعة، وينضّده كما تنضّد دور النشر، ثم يفحص صفحاته قبل أن يسلّمك
+الملف.
+
+## ما يفعله المحرّك
+- يميّز **المتن والشرح والحاشية**، ويقسم الحواشي بين الصفحات بعلامة «=»، ويرقّمها من (١) في كل صفحة.
+- يطابق **الآيات** بنص المصحف، ويساوي **شطري البيت** بالكشيدة.
+- يضبط أسطر النثر **بالكشيدة** في مواضعها ثم بالمسافات، دون أن يغيّر كسر سطر أو صفحة.
+- يمنع **الأرامل واليتامى والأقزام**، ولا يترك صفحةً لسطرٍ واحد أو لتتمة حاشية.
+- **الأعداد العربية** على وثيقة W3C (alreq): «٢٫٥»، «١٬٢٥٠»، «١٣/٩٠».
+- **فهرس** بأرقام الصفحات الحقيقية، و**Word** بحواشٍ حقيقية وأرقامٍ هندية.
+- ثمانية **أساليب** جاهزة: المُذهَّب، الزمرّدي، البستان، حِبر، نجد، سمرقند، الثريّا، والأكاديمي للبحوث.
+
+## التثبيت في Claude Code
+```
+/plugin marketplace add yahyaaljudiey-rgb/warraq-skill
+/plugin install warraq@warraq
+```
+في أول استعمالٍ يثبّت Claude المحرّك وحده (يحتاج [Node.js](https://nodejs.org) 18.17 فأحدث، واتصالاً بالإنترنت لتنزيل
+Chromium بلا واجهة ولجلب الكتب). وفي لينكس قد يطلب Chromium مكتبات نظامٍ تحتاج صلاحية المدير، فيعرض عليك الأمر.
+
+## الاستعمال
+تكلّم بما تريد:
+- «أخرج المجلد الثاني من شرح رياض الصالحين لابن عثيمين، نسخة طباعة A5 بالأسود»
+- «أريد متن الآجرومية وحده بخط كبير، Word»
+- «نضّد لي أول أربعين صفحة من فتح الباري بأسلوب المذهّب لأرى شكله»
+
+أو استعمل الأداة مباشرة:
+```bash
+node ~/.warraq/engine/app/cli/warraq.mjs search الفتح المبين
+node ~/.warraq/engine/app/cli/warraq.mjs info 8889
+node ~/.warraq/engine/app/cli/warraq.mjs render 8889 --style hibr --pdf --docx --out ~/كتب
+```
+
+## الخطوط
+الخطوط المضمّنة كلها مرخّصة بـ[SIL Open Font License](https://openfontlicense.org): أميري، وشهرزاد الجديد، ونوتو نسخ،
+ومركزي، ولطيف، ورقعة عارف، وريم كوفي، والمسيري، وتجوّل، و«Warraq Signs» (رموز الترضّي، مقتطعٌ من شهرزاد الجديد).
+خط «أضواء السلف» الذي يستعمله برنامج ورّاق المكتبي مشتقٌّ من خطٍّ تجاري فلا يُوزَّع هنا؛ ومن يملك ترخيصه يضع ملفيه
+(`AdwaAssalaf-Regular.ttf` و`AdwaAssalaf-Bold.ttf`) في `~/.warraq/engine/app/public/fonts/`، وإلا حلّ أميري محلّه.
+
+## المصدر والترخيص
+المحرّك مبنيٌّ على [ورّاق](https://github.com/UNTURKI/warraq) (MIT)، مع إصلاحاتٍ وتطويرٍ في التنضيد والأمن والاختبارات.
+النصوص من «تراث» كما هي، بحقوق أصحابها.
+
+</div>
+
+---
+
+# Warraq — a Claude skill for typesetting Arabic heritage books
+
+Ask Claude for a classical Arabic book from [turath.io](https://turath.io) and get a publication-quality PDF and a Word
+file with real footnotes: matn/sharh/hashia structure, Quranic verses matched to the mushaf, balanced verse hemistichs,
+kashida justification that never changes line breaks, widow/orphan/runt control, Arabic number rules (W3C alreq), and an
+automated per-page quality check that Claude follows with its own visual review.
+
+Install in Claude Code: `/plugin marketplace add yahyaaljudiey-rgb/warraq-skill`, then `/plugin install warraq@warraq`.
+Requires Node.js ≥ 18.17. Engine based on [UNTURKI/warraq](https://github.com/UNTURKI/warraq) (MIT).

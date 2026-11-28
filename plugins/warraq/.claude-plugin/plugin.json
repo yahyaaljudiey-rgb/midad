@@ -1,0 +1,19 @@
+{
+  "name": "warraq",
+  "description": "ورّاق: إخراج كتب التراث العربي والإسلامي PDF وWord بأساليب دور النشر — Typeset Arabic heritage books into print-ready PDF and Word",
+  "version": "1.0.1",
+  "author": {
+    "name": "Yahya Aljudiey"
+  },
+  "homepage": "https://github.com/yahyaaljudiey-rgb/warraq-skill",
+  "license": "MIT",
+  "keywords": [
+    "arabic",
+    "typesetting",
+    "turath",
+    "islamic",
+    "pdf",
+    "docx",
+    "kashida"
+  ]
+}
