@@ -1,7 +1,7 @@
 {
   "name": "warraq",
   "description": "ورّاق: إخراج كتب التراث العربي والإسلامي PDF وWord بأساليب دور النشر — Typeset Arabic heritage books into print-ready PDF and Word",
-  "version": "1.0.50",
+  "version": "1.0.52",
   "author": {
     "name": "Yahya Aljudiey"
   },

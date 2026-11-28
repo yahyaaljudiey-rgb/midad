@@ -237,6 +237,8 @@ export function cleanRenderSettings(input) {
     ...(cleanBgs(s.bgs) ? { bgs: cleanBgs(s.bgs) } : {}),
     // تنسيق ملف Word نفسه في كلماته (خطها ومقاسها): في «كما في الملف» وحده
     fileFmt: s.fileFmt === true,
+    // الفهارس الفنية في آخر الكتاب (shared/indexes.js): الآيات، والأحاديث، والأشعار
+    indexes: Array.isArray(s.indexes) ? [...new Set(s.indexes.filter((k) => ['quran', 'hadith', 'poetry'].includes(k)))] : [],
     preset: text(s.preset, '', 40),
     styleId: /^[\w-]{1,40}$/.test(String(s.styleId || '')) ? String(s.styleId) : '',
     // تنسيق طباعة محفوظ يختاره المستخدم (أو تحمله حزمة غلاف): يتقدّم على تنسيق الأسلوب والموقع

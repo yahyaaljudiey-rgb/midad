@@ -318,6 +318,11 @@ ${S.fileFmt ? '.tbl { line-height: 1.25; margin: 1mm 0; } .tbl td, .tbl th { pad
 .toc-e .ld { flex: 1 1 0; min-width: 1.5em; overflow: hidden; white-space: nowrap; margin: 0 0.35em; text-align: justify; text-align-last: justify; letter-spacing: 0; font-weight: 400; }
 .toc-e .n { flex: 0 0 auto; min-width: 2.2em; text-align: left; font-weight: 700; }
 .toc-e.l1 { font-weight: 700; color: ${hc[1]}; margin-top: 1.2mm; }
+/* الفهارس الفنية (typeset/engine.js: buildIndexes) */
+.ix-page .toc-e.ix-e { padding-inline-start: 0; font-weight: 400; font-size: 13pt; }
+.ix-page .ix-sub { font-size: 0.82em; white-space: nowrap; }
+.ix-page .ix-group { margin-top: 2.2mm; }
+.ix-quran .toc-e.ix-e .t { font-family: var(--f-body); }
 .toc-e.l2 { padding-inline-start: 5mm; }
 .toc-e.l3 { padding-inline-start: 10mm; font-size: 13pt; }
 .toc-e.l4 { padding-inline-start: 14mm; font-size: 12.5pt; }

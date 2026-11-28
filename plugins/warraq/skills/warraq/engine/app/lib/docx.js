@@ -294,6 +294,19 @@ export function buildDocx({ doc, settings: S, cover, layout, print = null }) {
   };
 
   let inlineBm = 100000;
+  // الفهارس الفنية (doc.index): إشارةٌ مرجعية عند كل موضع، والفهرس في آخر الكتاب يحيل إليها بحقل PAGEREF
+  // فيحسب Word أرقام صفحاته هو (تحديث الحقول F9)، وأرقام PDF (layout.indexes) قيمٌ أولى إلى أن تُحدَّث
+  const IX = doc.index && Array.isArray(doc.index.kinds) && doc.index.kinds.length ? doc.index : null;
+  const ixOcc = new Map();
+  let ixBm = 900000;
+  const ixMark = (id) => {
+    const list = ixOcc.get(id) || [];
+    const name = '_Ix_' + id + '_' + (list.length + 1);
+    list.push(name);
+    ixOcc.set(id, list);
+    const bid = ixBm++;
+    return [`<w:bookmarkStart w:id="${bid}" w:name="${name}"/>`, `<w:bookmarkEnd w:id="${bid}"/>`];
+  };
   // تنسيق كلمةٍ بعينها (من المحرِّر): يُضم إلى خصائص المقطع بترتيب Word (بلا تكرار)
   // ترتيب خصائص الحرف كما يطلبه Word
   const RPR_ORDER = ['rStyle', 'rFonts', 'b', 'bCs', 'i', 'iCs', 'strike', 'color', 'position', 'sz', 'szCs', 'u', 'shd', 'vertAlign'];
@@ -359,6 +372,10 @@ export function buildDocx({ doc, settings: S, cover, layout, print = null }) {
       else piece = run(s);
       // تنسيق كلمةٍ بعينها (من المحرِّر): يُضم إلى خصائص كل «run» من المقطع
       if (r.st && typeof r.st === 'object') piece = piece.replace(/<w:r><w:rPr>([\s\S]*?)<w:rtl\/><\/w:rPr>/g, (m, pr) => `<w:r><w:rPr>${mergeRpr(pr, r.st, inNote)}<w:rtl/></w:rPr>`);
+      if (IX && r.ix) {
+        const [a, z] = ixMark(r.ix);
+        piece = a + piece + z;
+      }
       out += piece;
       prevK = r.k;
     });
@@ -1081,7 +1098,7 @@ export function buildDocx({ doc, settings: S, cover, layout, print = null }) {
         continue;
       }
       const last = content[content.length - 1];
-      const row = b.vno || b.vq ? Object.assign([...b.parts], b.vno ? { vno: b.vno } : {}, b.vq ? { vq: b.vq } : {}) : b.parts;
+      const row = b.vno || b.vq || (IX && b.ix) ? Object.assign([...b.parts], b.vno ? { vno: b.vno } : {}, b.vq ? { vq: b.vq } : {}, IX && b.ix ? { ix: b.ix } : {}) : b.parts;
       if (last && last.poem === b.poem) last.rows.push(row);
       else content.push({ poem: b.poem, rows: [row], st: b });
     } else if (b.type === 'ornament') {
@@ -1183,14 +1200,51 @@ export function buildDocx({ doc, settings: S, cover, layout, print = null }) {
     if (!leadOpen) firstContent = false;
   }
 
-  // تحويل مجموعات الأبيات إلى جداول
+  const pageBreak = `<w:p><w:r><w:br w:type="page"/></w:r></w:p>`;
+  // تحويل مجموعات الأبيات إلى جداول (والبيت المفهرس: إشارته في أول فقرةٍ من صفّه)
+  const ixRows = (xml, rows) => {
+    if (!IX || !rows.some((r) => r.ix)) return xml;
+    let j = -1;
+    return xml.replace(/<w:tr\b[\s\S]*?<\/w:tr>/g, (tr) => {
+      const r = rows[++j];
+      if (!r || !r.ix) return tr;
+      const [a, z] = ixMark(r.ix);
+      return tr.replace(/(<w:p\b[^>]*>(?:<w:pPr>[\s\S]*?<\/w:pPr>)?)/, '$1' + a + z);
+    });
+  };
   for (let i = 0; i < content.length; i++) {
     const c = content[i];
     if (typeof c === 'string') continue;
-    content[i] = c.rows.some((r) => r.vno) ? numberedVerseTable(c.rows, 'p' + c.poem, textW, 7, sz.body, c.st) : verseTable(c.rows, 'p' + c.poem, textW, 7, sz.body, c.st);
+    content[i] = ixRows(c.rows.some((r) => r.vno) ? numberedVerseTable(c.rows, 'p' + c.poem, textW, 7, sz.body, c.st) : verseTable(c.rows, 'p' + c.poem, textW, 7, sz.body, c.st), c.rows);
+  }
+  // صفحات الفهارس الفنية بعد المتن (وقبل فهرس الموضوعات إن كان في آخر الكتاب)
+  if (IX) {
+    const pdfPages = (layout && layout.indexes) || {};
+    const RAWI = { ء: 'الهمزة', ا: 'الألف', ب: 'الباء', ت: 'التاء', ث: 'الثاء', ج: 'الجيم', ح: 'الحاء', خ: 'الخاء', د: 'الدال', ذ: 'الذال', ر: 'الراء', ز: 'الزاي', س: 'السين', ش: 'الشين', ص: 'الصاد', ض: 'الضاد', ط: 'الطاء', ظ: 'الظاء', ع: 'العين', غ: 'الغين', ف: 'الفاء', ق: 'القاف', ك: 'الكاف', ل: 'اللام', م: 'الميم', ن: 'النون', ه: 'الهاء', و: 'الواو', ي: 'الياء' };
+    const HEAD = { quran: 'الآية', hadith: 'طرف الحديث', poetry: 'صدر البيت' };
+    const tab = '<w:r><w:rPr><w:rtl/></w:rPr><w:tab/></w:r>';
+    const fld = (name, cached) =>
+      `<w:r><w:rPr><w:rtl/></w:rPr><w:fldChar w:fldCharType="begin"/></w:r><w:r><w:rPr><w:rtl/></w:rPr><w:instrText xml:space="preserve"> PAGEREF ${name} \\h </w:instrText></w:r>` +
+      `<w:r><w:rPr><w:rtl/></w:rPr><w:fldChar w:fldCharType="separate"/></w:r>${run(cached)}<w:r><w:rPr><w:rtl/></w:rPr><w:fldChar w:fldCharType="end"/></w:r>`;
+    for (const kind of IX.kinds) {
+      const ids = ((IX.order && IX.order[kind]) || []).filter((id) => ixOcc.has(id));
+      if (!ids.length) continue;
+      content.push(pageBreak, `<w:p><w:pPr><w:pStyle w:val="TOCTitle"/></w:pPr>${run((IX.titles && IX.titles[kind]) || '')}</w:p>`, `<w:p><w:pPr><w:pStyle w:val="TOCHead"/></w:pPr>${run(HEAD[kind] || '')}${tab}${run('الصفحة')}</w:p>`);
+      let group = '';
+      for (const id of ids) {
+        const e = IX.entries[id];
+        if (kind === 'poetry' && e.rawi !== group) {
+          group = e.rawi;
+          content.push(`<w:p><w:pPr><w:pStyle w:val="TOC1"/></w:pPr>${run('قافية ' + (RAWI[group] || group))}</w:p>`);
+        }
+        const label = kind === 'quran' ? run('﴿' + e.label + '﴾', quranProps) + run(' [' + e.sub + ': ' + num(e.num) + ']', refSize(false)) : run(kind === 'hadith' ? '«' + e.label + '»' : e.label);
+        const cached = (pdfPages[id] || []).map(num);
+        const refs = ixOcc.get(id).map((name, k) => (k ? run('، ') : '') + fld(name, cached[k] || ''));
+        content.push(`<w:p><w:pPr><w:pStyle w:val="TOC2"/></w:pPr>${label}${tab}${refs.join('')}</w:p>`);
+      }
+    }
   }
 
-  const pageBreak = `<w:p><w:r><w:br w:type="page"/></w:r></w:p>`;
   // المتون: قسم آخر جزءٍ هو القسم الأخير (لا قسمٌ فارغ بعده)
   let muLastSect = '';
   const lastC = content[content.length - 1];

@@ -501,6 +501,8 @@
       // نص بتنسيق المؤلف (ملف Word): عريض، مسطّر، ملوّن
       if (r.k === 'f') c = 'f' + (r.b ? ' fb' : '') + (r.u ? ' fu' : '') + (/^#[0-9a-f]{6}$/i.test(r.c || '') ? ' fc-' + r.c.slice(1).toLowerCase() : '');
       if (stCls) c = (c ? c + ' ' : 'f ') + 'st' + stCls;
+      // موضعٌ في الفهارس الفنية (shared/indexes.js): تُعرف صفحته بعد التنضيد
+      if (r.ix && /^[a-z]\d+$/.test(r.ix)) c = (c ? c + ' ' : '') + 'ix-' + r.ix;
       if (r.k === 'rs') {
         // رقم إحالة ثابت (حاشية داخل الشرح): يلتصق بما قبله
         if (!units.length) units.push({ parts: [] });
@@ -1474,6 +1476,67 @@
   }
 
 
+  /* ------------------------------------------------------------ الفهارس الفنية */
+  /**
+   * الآيات والأحاديث والأشعار (DOC.index من shared/indexes.js): كل فهرسٍ في صفحاتٍ تبدأ جديدة، بهيئة فهرس الموضوعات،
+   * وأرقام الصفحات من مواضع ما علّمه المحلّل بعد التنضيد (العدد الأول لكل مدخل، ثم ما تكرر).
+   */
+  let INDEX_PAGES = null;
+  function buildIndexes(bodyPages) {
+    const IX = DOC.index;
+    if (!IX || !Array.isArray(IX.kinds) || !IX.kinds.length) return [];
+    const at = new Map(); // المدخل ← أرقام صفحاته
+    for (const p of bodyPages) {
+      for (const el of p.el.querySelectorAll('[class*="ix-"]')) {
+        for (const m of el.className.matchAll(/(?:^| )ix-([a-z]\d+)/g)) {
+          if (!at.has(m[1])) at.set(m[1], new Set());
+          at.get(m[1]).add(p.number);
+        }
+      }
+    }
+    // (أرقامها لملف Word: قيمٌ أولى لحقوله إلى أن يحدّثها Word)
+    INDEX_PAGES = Object.fromEntries([...at].map(([id, set]) => [id, [...set].sort((a, b) => a - b)]));
+    const out = [];
+    const RAWI = { ء: 'الهمزة', ا: 'الألف', ب: 'الباء', ت: 'التاء', ث: 'الثاء', ج: 'الجيم', ح: 'الحاء', خ: 'الخاء', د: 'الدال', ذ: 'الذال', ر: 'الراء', ز: 'الزاي', س: 'السين', ش: 'الشين', ص: 'الصاد', ض: 'الضاد', ط: 'الطاء', ظ: 'الظاء', ع: 'العين', غ: 'الغين', ف: 'الفاء', ق: 'القاف', ك: 'الكاف', ل: 'اللام', م: 'الميم', ن: 'النون', ه: 'الهاء', و: 'الواو', ي: 'الياء' };
+    for (const kind of IX.kinds) {
+      const ids = ((IX.order && IX.order[kind]) || []).filter((id) => at.has(id));
+      if (!ids.length) continue;
+      let tp = makePage('toc');
+      tp.el.classList.add('ix-page', 'ix-' + kind);
+      out.push(tp);
+      const head = { quran: ['الآية', 'الصفحة'], hadith: ['طرف الحديث', 'الصفحة'], poetry: ['صدر البيت', 'الصفحة'] }[kind] || ['', 'الصفحة'];
+      tp.flow.innerHTML = '<div class="toc-title">' + esc((IX.titles && IX.titles[kind]) || '') + '</div><div class="toc-rule"></div>' + '<div class="toc-head"><span>' + head[0] + '</span><span>' + head[1] + '</span></div>';
+      const put = (el) => {
+        tp.flow.appendChild(el);
+        if (fits(tp)) return;
+        el.remove();
+        tp = makePage('toc');
+        tp.el.classList.add('ix-page', 'ix-' + kind);
+        out.push(tp);
+        tp.flow.appendChild(el);
+      };
+      let group = '';
+      for (const id of ids) {
+        const e = IX.entries[id];
+        // الأشعار: عنوانٌ لكل قافية
+        if (kind === 'poetry' && e.rawi !== group) {
+          group = e.rawi;
+          const g = document.createElement('div');
+          g.className = 'toc-e l1 ix-group';
+          g.textContent = 'قافية ' + (RAWI[group] || group);
+          put(g);
+        }
+        const nums = [...at.get(id)].sort((a, b) => a - b).map(ar).join('، ');
+        const label = kind === 'quran' ? '﴿' + esc(e.label) + '﴾ <span class="ix-sub">[' + esc(e.sub) + ': ' + ar(e.num) + ']</span>' : kind === 'hadith' ? '«' + esc(e.label) + '»' : esc(e.label);
+        const row = document.createElement('div');
+        row.className = 'toc-e l2 ix-e';
+        row.innerHTML = '<span class="t">' + label + '</span><span class="ld"></span><span class="n">' + nums + '</span>';
+        put(row);
+      }
+    }
+    return out;
+  }
+
   /* ------------------------------------------------------------ ضبط الأبيات */
   function justifyPoems() {
     const K = window.WarraqKashida;
@@ -2088,6 +2151,7 @@
         const own = b.vl || b.vs || b.vg != null || b.vi != null || b.vk;
         el.className = 'verse' + (b.mt ? ' mt' : '') + (own ? ' vl-' + layoutOf(b) + (vsep ? ' has-sep' : '') : '') + (single ? ' vsingle' : '');
         el.dataset.poem = 'p' + (b.poem || 0);
+        if (b.ix && /^[a-z]\d+$/.test(b.ix)) el.classList.add('ix-' + b.ix);
         if (own) el.dataset.vl = layoutOf(b);
         if (Number.isFinite(Number(b.vg)) && b.vg !== null && b.vg !== '') el.dataset.vg = Number(b.vg);
         if (Number(b.vi)) el.dataset.vi = Number(b.vi);
@@ -2282,6 +2346,8 @@
       const pe = el && el.closest('section.page');
       if (pe && pageOf.get(pe)) headingPage[h.id] = pageOf.get(pe).number;
     }
+    // الفهارس الفنية بأرقام صفحات المتن (بعد ترقيمه؛ مكانها بعد المتن فلا تغيّر أرقامه)
+    const indexPages = buildIndexes(contentPages);
     // تعبئة أرقام الفهرس ثم نقله إلى موضعه
     for (const tp of tocPages) {
       for (const n of tp.el.querySelectorAll('.n')) n.textContent = ar(headingPage[n.dataset.h] || '');
@@ -2305,6 +2371,7 @@
       ...X('beforeContent'),
       ...contentPages,
       ...X('afterContent'),
+      ...indexPages,
       ...(tocAt === 'start' ? [] : tocPages),
       ...X('end'),
       ...backSeq,
@@ -2435,6 +2502,7 @@
       poems,
       warnings,
       typo: { ...TYPO, on: { widowOrphan: WO, runts: RUNT } },
+      ...(INDEX_PAGES ? { indexes: INDEX_PAGES } : {}),
     };
     document.documentElement.classList.add('done');
     window.__LAYOUT_DONE = true;

@@ -21,6 +21,7 @@
 //   --page <مقاس>        مقاس الصفحة: a4 أو a5 أو a6 أو b5 أو pocket (120×170) أو 140x200 (مم)،
 //                        وتتناسب معه مقاسات الخط والهوامش (وما ذُكر بـ--set يتقدّم)
 //   --ignore-breaks      ملف Word/PDF: تجاهل فواصل الصفحات التي فيه
+//   --indexes <أنواع>    الفهارس الفنية في آخر الكتاب: quran,hadith,poetry أو all
 //   --compact            أقل الصفحات: لا يبدأ بابٌ ولا قسمٌ صفحةً جديدة، ولا فواصل الملف (للكتيّبات والطباعة بالصفحة)
 //   --word <k=v,…>       خيارات قراءة ملف Word: toc=file (فهرس الملف بدل فهرس ورّاق)، matn=sep|label|box|none…
 //   --print <تسلسل>      صفحات البداية في نسخة الطباعة (تُفعّلها). الأصل: half,blank,cover,blank,basmala,blank
@@ -332,6 +333,12 @@ async function render(base) {
     Object.assign(raw, { headScheme: 'style', chapterNewPage: false, sharhEnd: 'ornament' });
     opt['ignore-breaks'] = true;
   }
+  if (opt.indexes) {
+    const ks = String(opt.indexes) === 'all' ? ['quran', 'hadith', 'poetry'] : String(opt.indexes).split(',').map((x) => x.trim());
+    const bad = ks.filter((k) => !['quran', 'hadith', 'poetry'].includes(k));
+    if (bad.length) die('--indexes: quran,hadith,poetry أو all');
+    raw.indexes = ks;
+  }
   applySets(raw, opt.set);
   // تسلسل صفحات البداية في نسخة الطباعة (--print يُفعّلها). أصل الأداة عُرف المطابع: العنوان المختصر والغلاف الداخلي والبسملة
   // كلٌّ في صفحةٍ فردية، والمتن يبدأ فردية (تسلسل البرنامج المكتبي سبع صفحات، فيبدأ المتن زوجيةً وتتوالى بيضاوان)
@@ -390,6 +397,7 @@ async function render(base) {
     sourcePages: pages.length,
     fileBreaks,
     headings: Object.keys(layout.headingPages || {}).length,
+    indexes: doc.index ? Object.fromEntries(doc.index.kinds.map((k) => [k, (doc.index.order[k] || []).length])) : null,
     typography: layout.typo,
     warnings: layout.warnings,
     issues: {
@@ -420,6 +428,7 @@ async function render(base) {
   const ty = layout.typo || {};
   say(`  الضبط: ${ty.kashida || 0} كشيدة، ${ty.widows || 0} أرمل و${ty.orphans || 0} يتيم عولجت، ${ty.squeezed || 0} ذيل قسم ضُغط`);
   if (docx) say(`  Word: ${docx.ok ? 'سليم' : 'تالف!'}، ${docx.footnotes} حاشية`);
+  if (report.indexes) say('  الفهارس: ' + Object.entries(report.indexes).map(([k, n]) => `${{ quran: 'الآيات', hadith: 'الأحاديث', poetry: 'الأشعار' }[k]} ${n}`).join('، '));
   const bad = [
     ...report.issues.overflow.map((x) => `فيضٌ في ص${x.page} (+${x.px}px)`),
     ...report.issues.emptyPages.map((x) => `صفحة متنٍ فارغة: ص${x}`),
@@ -471,7 +480,7 @@ async function doctor() {
   if (!checks.every((c) => c.ok)) process.exit(1);
 }
 
-const HELP = fs.readFileSync(new URL(import.meta.url), 'utf8').split('\n').slice(1, 33).map((l) => l.replace(/^\/\/ ?/, '')).join('\n');
+const HELP = fs.readFileSync(new URL(import.meta.url), 'utf8').split('\n').slice(1, 34).map((l) => l.replace(/^\/\/ ?/, '')).join('\n');
 if (!cmd || cmd === 'help' || cmd === '--help' || cmd === '-h' || opt.help) {
   console.log(HELP);
   process.exit(0);

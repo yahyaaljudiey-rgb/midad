@@ -5,6 +5,7 @@ import { resolveStyles } from './ustyles.js';
 import { researchify } from './research.js';
 import { composeMutun } from './mutun.js';
 import { applyTypoRules } from './typo-rules.js';
+import { collectIndexes } from './indexes.js';
 
 /** وضع البيت الذي اختاره المستخدم في «المحرِّر» لقصيدةٍ بعينها (يعلو وضع الأسلوب) */
 // vl نمط الشعر · vs الفاصل · vg فراغ الوسط (مم) · vi البادئة (مم) · vk الكشيدة الآلية (off: معطّلة)
@@ -276,6 +277,12 @@ function isAyahPara(b, prev, curSura) {
  * @param {object} s  الإعدادات
  */
 export function composeVolume(vol, s) {
+  const doc = composeInner(vol, s);
+  // الفهارس الفنية (الآيات، والأحاديث، والأشعار): مداخلها ومواضعها، وأرقام صفحاتها من المحرّك بعد التنضيد
+  if (doc && Array.isArray(s.indexes) && s.indexes.length && !s.mutun) doc.index = collectIndexes(doc, s.indexes);
+  return doc;
+}
+function composeInner(vol, s) {
   // أنماط المستخدم (من «المحرِّر») تُحلّ أولاً: كل فقرة وكلمة بتنسيقها الفعلي
   // المتون: المتن مركّباً كما في الكتب، ثم أجزاؤه ومواضع التعليق عليه (shared/mutun.js)
   if (s.mutun) return composeMutun(vol, s, composeVolume);
