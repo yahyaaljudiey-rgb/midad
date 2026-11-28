@@ -28,6 +28,7 @@
 //   --cover [تصميم]      ومعه غلافٌ خارجي بعرض كعبٍ من عدد صفحاته (والأصل تصميمٌ يناسب الأسلوب)
 // خيارات cover: --design tajlid|girih|kufi|zellij|sarlawh|hibr، --palette رقم، --pages عدد، --paper وزن الورق (٧٠)،
 //   --spine مم، --isbn رقم، --blurb «نبذة الظهر»، --page مقاس، --all (صفحة تصاميمٍ للاختيار)، --no-marks
+//   --cmyk               ومعه نسخةٌ بألوان المطابع (CMYK) من الكتاب والغلاف (يحتاج Ghostscript)
 //   --print <تسلسل>      صفحات البداية في نسخة الطباعة (تُفعّلها). الأصل: half,blank,cover,blank,basmala,blank
 //                        (كلٌّ في صفحةٍ فردية والمتن فردية)؛ والأنواع blank وhalf وcover وbasmala
 //   --json               التقرير بصيغة JSON (للبرامج)
@@ -44,7 +45,7 @@ for (let i = 1; i < argv.length; i++) {
   if (!a.startsWith('--')) pos.push(a);
   else {
     const k = a.slice(2);
-    if (['pdf', 'docx', 'json', 'help', 'ignore-breaks', 'compact', 'all', 'no-marks'].includes(k)) opt[k] = true;
+    if (['pdf', 'docx', 'json', 'help', 'ignore-breaks', 'compact', 'all', 'no-marks', 'cmyk'].includes(k)) opt[k] = true;
     else if (k === 'cover' && (!argv[i + 1] || argv[i + 1].startsWith('--'))) opt.cover = 'auto';
     else if (k === 'set') opt.set.push(argv[++i]);
     else opt[k] = argv[++i];
@@ -150,6 +151,12 @@ function coverBook(cover, name, label) {
   };
 }
 
+/** نسخة CMYK من ملف PDF بجانبه («… (CMYK).pdf») */
+async function cmykOf(file, mono) {
+  const { toCmyk } = await import('../lib/cmyk.js');
+  return toCmyk(file, file.replace(/\.pdf$/i, ' (CMYK).pdf'), { mono });
+}
+
 /** يكتب الغلاف (PDF للمطبعة، وصورة الوجه) ويعيد وصفه */
 async function writeCover({ book, design, trim, pages, styleId, outDir, base0 }) {
   const { renderCover } = await import('../lib/cover-render.js');
@@ -158,6 +165,7 @@ async function writeCover({ book, design, trim, pages, styleId, outDir, base0 })
   const png = path.join(outDir, base0 + ' - الغلاف.png');
   fs.writeFileSync(pdf, r.pdf);
   fs.writeFileSync(png, r.front);
+  if (opt.cmyk) r.meta.cmyk = await cmykOf(pdf, false);
   if (r.meta.overflow.length) say(`  تنبيه: في الغلاف ما لم يسعه مكانه (${r.meta.overflow.join('، ')}): اختصر النص أو اختر تصميماً آخر`);
   return { pdf, png, ...r.meta };
 }
@@ -209,7 +217,7 @@ async function cover(base) {
   const c = await writeCover({ book, design: opt.design || 'auto', trim, pages, styleId: opt.style || '', outDir, base0 });
   if (JSON_OUT) return console.log(JSON.stringify({ ok: true, ...c, pages }));
   say(`✓ غلاف «${DESIGNS[c.design].name}» (التنويع ${c.palette}): ${c.widthMm}×${c.heightMm} مم، الكعب ${c.spineMm} مم لـ${pages} صفحة${opt.pages ? '' : ' (تقديراً؛ --pages للعدد الصحيح)'}`);
-  say('  ' + c.pdf + '\n  ' + c.png);
+  say('  ' + c.pdf + '\n  ' + c.png + (c.cmyk ? '\n  ' + c.cmyk : ''));
 }
 
 /** صفحةٌ واحدة تجمع صور التصاميم بأسمائها (للاختيار بالنظر) */
@@ -219,7 +227,7 @@ async function contactSheet(items, file) {
   try {
     const p = await b.newPage({ viewport: { width: 1500, height: 1100 } });
     const cards = items.map((x) => `<figure><img src="data:image/png;base64,${fs.readFileSync(x.file).toString('base64')}"><figcaption>${x.name}<small>${x.design}</small></figcaption></figure>`).join('');
-    await p.setContent(`<html dir="rtl"><body style="margin:0;background:#e9e7e2;font:22px serif"><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:28px;padding:32px">${cards}</div><style>figure{margin:0;text-align:center}img{width:100%;box-shadow:0 6px 18px rgba(0,0,0,.25)}figcaption{margin-top:10px}small{display:block;font:14px monospace;color:#555}</style></body></html>`);
+    await p.setContent(`<html dir="rtl"><body style="margin:0;background:#e9e7e2;font:22px serif"><div style="display:grid;grid-template-columns:repeat(${items.length > 6 ? 4 : 3},1fr);gap:28px;padding:32px">${cards}</div><style>figure{margin:0;text-align:center}img{width:100%;box-shadow:0 6px 18px rgba(0,0,0,.25)}figcaption{margin-top:10px}small{display:block;font:14px monospace;color:#555}</style></body></html>`);
     await p.screenshot({ path: file, fullPage: true });
   } finally {
     await b.close();
@@ -490,6 +498,13 @@ async function render(base) {
     const c = await writeCover({ book: coverBook(cover, name, label), design: opt.cover, trim: { w: settings.page.w, h: settings.page.h }, pages: layout.pageCount, styleId: settings.styleId, outDir, base0 });
     files.cover = c.pdf;
     files.coverFront = c.png;
+    if (c.cmyk) files.coverCmyk = c.cmyk;
+  }
+  // ألوان المطابع للكتاب: الأسلوب الأحادي (كل عناوينه بلون نصه) بالحبر الأسود وحده
+  if (opt.cmyk && files.pdf) {
+    const hc = settings.headingColors || {};
+    const mono = [1, 2, 3, 4].every((k) => !hc[k] || String(hc[k]).toLowerCase() === String(settings.textColor).toLowerCase()) && /^#0{6}$/i.test(settings.textColor);
+    files.pdfCmyk = await cmykOf(files.pdf, mono);
   }
 
   // ٥) التقرير
@@ -572,6 +587,9 @@ async function doctor() {
     }
   }
   const fonts = ['Amiri-Regular.ttf', 'Amiri-Bold.ttf', 'WarraqSigns-Regular.woff2'].every((f) => fs.existsSync(path.join(APP, 'public', 'fonts', f)));
+  const { hasGhostscript } = await import('../lib/cmyk.js');
+  const gsv = hasGhostscript();
+  checks.push({ name: 'Ghostscript (لـ--cmyk وحده)', ok: true, optional: true, note: gsv ? gsv : 'غير مثبّت: لا تحويل لألوان المطابع (sudo apt install ghostscript)' });
   add('الخطوط', fonts, `node "${path.join(APP, 'scripts', 'fetch-fonts.mjs')}"`);
   let net = false;
   try {
@@ -584,11 +602,11 @@ async function doctor() {
   } catch {}
   add('الوصول إلى «تراث»', net, 'تحقق من الاتصال بالإنترنت (turath.io)');
   if (JSON_OUT) return console.log(JSON.stringify({ ok: checks.every((c) => c.ok), checks }));
-  for (const c of checks) say(`${c.ok ? '✓' : '✗'} ${c.name}${c.ok ? '' : '\n    الحل: ' + c.fix}`);
+  for (const c of checks) say(`${c.ok ? '✓' : '✗'} ${c.name}${c.note ? ': ' + c.note : ''}${c.ok ? '' : '\n    الحل: ' + c.fix}`);
   if (!checks.every((c) => c.ok)) process.exit(1);
 }
 
-const HELP = fs.readFileSync(new URL(import.meta.url), 'utf8').split('\n').slice(1, 38).map((l) => l.replace(/^\/\/ ?/, '')).join('\n');
+const HELP = fs.readFileSync(new URL(import.meta.url), 'utf8').split('\n').slice(1, 39).map((l) => l.replace(/^\/\/ ?/, '')).join('\n');
 if (!cmd || cmd === 'help' || cmd === '--help' || cmd === '-h' || opt.help) {
   console.log(HELP);
   process.exit(0);

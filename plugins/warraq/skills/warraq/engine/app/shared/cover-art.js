@@ -16,6 +16,7 @@ export const DESIGNS = {
   zellij: { name: 'زليج', desc: 'فسيفساء نجومٍ ملوّنةٍ متعاشقة في أعلى الغلاف، على هيئة زليج المغرب' },
   sarlawh: { name: 'سرلوح', desc: 'ورقٌ عاجيٌّ بسرلوحٍ مذهّب وجدولٍ بخطوطٍ حمراء وزرقاء وذهبية، كافتتاحية المخطوط' },
   hibr: { name: 'حبر', desc: 'أسودٌ خالص وتحميرٌ أحمر واحد، على هيئة الطبعات العلمية القديمة' },
+  sanaa: { name: 'صنعاء', desc: 'آجرٌّ بنّيٌّ تشقّه أفاريز الجصّ البيضاء، وقمريةٌ من زجاجٍ ملوّن فوق نافذة العنوان، على هيئة بيوت صنعاء القديمة' },
 };
 
 // الألوان: لكل عائلةٍ تنويعاتٌ مختارة (يُختار منها بالعنوان أو بالرقم)
@@ -46,6 +47,11 @@ const PALETTES = {
   sarlawh: [
     { paper: '#f1e7d0', gold: '#b88a2e', lapis: '#1f3f7a', red: '#a3281f', ink: '#2a1d14' },
     { paper: '#eee6d6', gold: '#b38b3a', lapis: '#16595a', red: '#8f2a22', ink: '#241a12' },
+  ],
+  sanaa: [
+    { brick: '#6e3d26', deep: '#4f2a19', gypsum: '#f4efe6', glass: ['#b8312f', '#2f5d9e', '#2e8b57', '#e0a526'], text: '#4f2a19' },
+    { brick: '#2a2f4a', deep: '#1c2035', gypsum: '#f1ede4', glass: ['#c0392b', '#e1a730', '#3d8d63', '#5aa0d6'], text: '#1c2035' },
+    { brick: '#8a4b2c', deep: '#663520', gypsum: '#f6f0e4', glass: ['#9e2a2b', '#1f6f8b', '#d9a441', '#58875a'], text: '#663520' },
   ],
   hibr: [
     { paper: '#ffffff', ink: '#111111', red: '#a3201b' },
@@ -346,6 +352,73 @@ function hibr(c) {
   };
 }
 
+function sanaa(c) {
+  const { w, h, P, R, book } = c;
+  // إفريزٌ من الجصّ: خطّان، وبينهما مثلثاتٌ متقابلة (المسنّنات)، وصفٌّ من النقاط — بين أدوار البيت
+  const frieze = (y, bh) => {
+    const n = Math.max(8, Math.round(w / (bh * 0.9)));
+    const u = w / n;
+    let tri = '';
+    for (let i = 0; i < n; i++) {
+      const x = i * u;
+      tri += `M${f2(x)},${f2(y + bh * 0.28)}L${f2(x + u / 2)},${f2(y + bh * 0.62)}L${f2(x + u)},${f2(y + bh * 0.28)}Z`;
+      tri += `M${f2(x + u / 2)},${f2(y + bh * 0.72)}L${f2(x + u)},${f2(y + bh * 0.95)}L${f2(x)},${f2(y + bh * 0.95)}Z`;
+    }
+    let dots = '';
+    for (let i = 0; i < n * 2; i++) dots += `<circle cx="${f2((i + 0.5) * (u / 2))}" cy="${f2(y + bh * 0.12)}" r="${f2(bh * 0.05)}"/>`;
+    return `<g fill="${P.gypsum}"><rect x="0" y="${f2(y)}" width="${f2(w)}" height="${f2(bh * 0.04)}"/><rect x="0" y="${f2(y + bh * 0.22)}" width="${f2(w)}" height="${f2(bh * 0.04)}"/><path d="${tri}"/>${dots}</g>`;
+  };
+  // القمرية: نصف دائرةٍ من زجاجٍ ملوّن في إطارٍ من الجصّ، حلقةٌ خارجية من بتلاتٍ وحلقةٌ داخلية ونصف قرصٍ في مركزها
+  const cx = w / 2, base = h * 0.43, r = w * (0.3 + R() * 0.03);
+  const wedge = (r0, r1, a0, a1, fill) => {
+    const p = (rad, a) => `${f2(cx + rad * Math.cos(a))},${f2(base - rad * Math.sin(a))}`;
+    return `<path d="M${p(r0, a0)}L${p(r1, a0)}A${f2(r1)},${f2(r1)} 0 0 0 ${p(r1, a1)}L${p(r0, a1)}A${f2(r0)},${f2(r0)} 0 0 1 ${p(r0, a0)}Z" fill="${fill}"/>`;
+  };
+  const G = P.glass;
+  let glass = '';
+  const nOut = 9 + Math.floor(R() * 3) * 2;
+  for (let i = 0; i < nOut; i++) glass += wedge(r * 0.62, r * 0.97, (Math.PI * i) / nOut, (Math.PI * (i + 1)) / nOut, G[i % G.length]);
+  const nIn = 5;
+  for (let i = 0; i < nIn; i++) glass += wedge(r * 0.3, r * 0.6, (Math.PI * i) / nIn, (Math.PI * (i + 1)) / nIn, G[(i + 2) % G.length]);
+  glass += wedge(0, r * 0.28, 0, Math.PI, G[1]);
+  // خطوط الجصّ بين الزجاج (أشعةٌ وأقواس)
+  let lead = `<path d="M${f2(cx - r)},${f2(base)}A${f2(r)},${f2(r)} 0 0 1 ${f2(cx + r)},${f2(base)}" fill="none" stroke="${P.gypsum}" stroke-width="${f2(r * 0.07)}"/>`;
+  for (const rad of [r * 0.61, r * 0.29]) lead += `<path d="M${f2(cx - rad)},${f2(base)}A${f2(rad)},${f2(rad)} 0 0 1 ${f2(cx + rad)},${f2(base)}" fill="none" stroke="${P.gypsum}" stroke-width="${f2(r * 0.025)}"/>`;
+  for (let i = 1; i < nOut; i++) {
+    const a = (Math.PI * i) / nOut;
+    lead += `<line x1="${f2(cx + r * 0.61 * Math.cos(a))}" y1="${f2(base - r * 0.61 * Math.sin(a))}" x2="${f2(cx + r * 0.97 * Math.cos(a))}" y2="${f2(base - r * 0.97 * Math.sin(a))}" stroke="${P.gypsum}" stroke-width="${f2(r * 0.02)}"/>`;
+  }
+  for (let i = 1; i < nIn; i++) {
+    const a = (Math.PI * i) / nIn;
+    lead += `<line x1="${f2(cx + r * 0.29 * Math.cos(a))}" y1="${f2(base - r * 0.29 * Math.sin(a))}" x2="${f2(cx + r * 0.61 * Math.cos(a))}" y2="${f2(base - r * 0.61 * Math.sin(a))}" stroke="${P.gypsum}" stroke-width="${f2(r * 0.02)}"/>`;
+  }
+  // نافذة العنوان: لوحٌ أبيض بإطارٍ من الجصّ تحت القمرية
+  const winTop = base + r * 0.06, winH = h * 0.27, winX = cx - r * 1.04, winW = r * 2.08;
+  const win = `<rect x="${f2(winX)}" y="${f2(winTop)}" width="${f2(winW)}" height="${f2(winH)}" fill="${P.gypsum}"/>` +
+    `<rect x="${f2(winX + r * 0.06)}" y="${f2(winTop + r * 0.06)}" width="${f2(winW - r * 0.12)}" height="${f2(winH - r * 0.12)}" fill="none" stroke="${P.brick}" stroke-width="${f2(r * 0.012)}"/>`;
+  const fh = h * 0.055;
+  const svgF = `<svg class="art" viewBox="0 0 ${f2(w)} ${f2(h)}" preserveAspectRatio="none"><rect width="${f2(w)}" height="${f2(h)}" fill="${P.brick}"/>${frieze(h * 0.06, fh)}${glass}${lead}${win}${frieze(h * 0.86, fh)}</svg>`;
+  const svgB = `<svg class="art" viewBox="0 0 ${f2(w)} ${f2(h)}" preserveAspectRatio="none"><rect width="${f2(w)}" height="${f2(h)}" fill="${P.brick}"/>${frieze(h * 0.06, fh)}${frieze(h * 0.86, fh)}</svg>`;
+  return {
+    css: `.face{background:${P.brick};color:${P.gypsum}} .spine{background:${P.deep};color:${P.gypsum}}
+      .sn-title{position:absolute;left:${f2(winX + r * 0.12)}mm;width:${f2(winW - r * 0.24)}mm;top:${f2(winTop + r * 0.1)}mm;height:${f2(winH - r * 0.2)}mm;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:${P.text}}
+      .sn-title .t{font-family:'Rakkas';line-height:1.3}
+      .sn-title .sub{font-family:'Amiri';font-weight:700;font-size:4.2mm;margin-top:1.5mm;color:${P.glass[0]}}
+      .sn-auth{position:absolute;left:10%;right:10%;top:${f2(winTop + winH + h * 0.035)}mm;text-align:center;font-family:'Amiri';font-weight:700}
+      .sn-auth .ed{font-weight:400;font-size:3.6mm;margin-top:1mm;opacity:.9}
+      .sn-blurb{position:absolute;left:13%;right:13%;top:${f2(h * 0.2)}mm;max-height:${f2(h * 0.5)}mm;background:${P.gypsum};color:${P.text};padding:6mm;font-family:'Amiri';font-size:3.9mm;line-height:1.85;text-align:justify}
+      .sn-pub{position:absolute;left:0;right:0;bottom:${f2(h * 0.17)}mm;text-align:center;font-family:'Rakkas';font-size:5mm}
+      .spine .sp-dot{background:${P.glass[0]}}
+      .back .barcode{bottom:${f2(h * 0.145 + 3)}mm}`,
+    front:
+      svgF +
+      `<div class="sn-title"><div class="t fit" data-max="13">${esc(book.title)}</div>${book.subtitle ? `<div class="sub">${esc(book.subtitle)}</div>` : ''}${book.vol ? `<div class="sub">${esc(book.vol)}</div>` : ''}</div>` +
+      `<div class="sn-auth"><div class="fit1" data-max="6">${esc(book.author || '')}</div>${book.editor ? `<div class="ed">${esc(book.editorLabel || 'تحقيق')}: ${esc(book.editor)}</div>` : ''}</div>`,
+    back: svgB + (book.blurb ? `<div class="sn-blurb fit-box">${esc(book.blurb)}</div>` : '') + (book.publisher ? `<div class="sn-pub">${esc(book.publisher)}</div>` : ''),
+    spine: spineStack(c, ''),
+  };
+}
+
 /** نصوص الكعب: العنوان، والمؤلف، والمجلد، بخطٍّ يُصغَّر ليسع (والفاصل بينها زخرفة العائلة) */
 function spineStack(c, sep) {
   const { book } = c;
@@ -376,10 +449,10 @@ export function ean13Svg(isbn) {
     if (b === '1') rects += `<rect x="${f2(3 + i * mw)}" y="1" width="${mw}" height="${[0, 1, 2, 45, 46, 47, 48, 49, 92, 93, 94].includes(i) ? 22 : 19.5}"/>`;
   });
   const W = 3 + bits.length * mw + 3;
-  return `<svg viewBox="0 0 ${f2(W)} 27" width="${f2(W)}mm" height="27mm"><rect width="100%" height="100%" fill="#fff"/><g fill="#000">${rects}</g><text x="${f2(W / 2)}" y="26" font-size="2.6" text-anchor="middle" font-family="sans-serif">${d.replace(/^(\d{3})(\d)(\d{4})(\d{4})(\d)$/, '$1-$2-$3-$4-$5')}</text></svg>`;
+  return `<svg viewBox="0 0 ${f2(W)} 27" width="${f2(W)}mm" height="27mm"><rect width="100%" height="100%" fill="#fff"/><g fill="#000">${rects}</g><text x="${f2(W / 2)}" y="26" font-size="2.6" text-anchor="middle" font-family="Amiri">${d.replace(/^(\d{3})(\d)(\d{4})(\d{4})(\d)$/, '$1-$2-$3-$4-$5')}</text></svg>`;
 }
 
-const FAMILIES = { tajlid, girih, kufi, zellij, sarlawh, hibr };
+const FAMILIES = { tajlid, girih, kufi, zellij, sarlawh, hibr, sanaa };
 
 /** العائلة المناسبة إن لم تُختر: بحسب أسلوب الكتاب ثم بالعنوان */
 export function pickDesign(book, styleId = '') {
@@ -420,7 +493,7 @@ export function coverHtml(o) {
   const spineCss = s >= 6
     ? `.spine .sp-run{position:absolute;left:50%;top:50%;width:${f2(h * 0.86)}mm;height:${f2(s)}mm;transform:translate(-50%,-50%) rotate(${o.spineDown ? 90 : -90}deg);display:flex;flex-direction:row-reverse;align-items:center;justify-content:center;gap:4mm;white-space:nowrap;direction:rtl}
        .spine .sp-run>*{white-space:nowrap;flex-shrink:0}
-       .spine .sp-t{font-family:${design === 'kufi' ? "'Reem Kufi'" : design === 'zellij' ? "'El Messiri'" : design === 'hibr' || design === 'girih' ? "'Amiri'" : "'Aref Ruqaa'"};font-weight:700}
+       .spine .sp-t{font-family:${design === 'kufi' ? "'Reem Kufi'" : design === 'zellij' ? "'El Messiri'" : design === 'hibr' || design === 'girih' ? "'Amiri'" : design === 'sanaa' ? "'Rakkas'" : "'Aref Ruqaa'"};font-weight:700}
        .spine .sp-a{font-family:'Amiri';opacity:.9}
        .spine .sp-v{font-family:'Amiri';font-weight:700}
        .spine .sp-dot{width:1.4mm;height:1.4mm;transform:rotate(45deg);background:currentColor;opacity:.8}
