@@ -91,7 +91,7 @@ fs.writeFileSync(path.join(PLUGIN, '.claude-plugin', 'plugin.json'), JSON.string
 fs.mkdirSync(path.join(OUT, '.claude-plugin'), { recursive: true });
 fs.writeFileSync(
   path.join(OUT, '.claude-plugin', 'marketplace.json'),
-  JSON.stringify({ name: 'warraq', owner: { name: 'Yahya Aljudiey' }, plugins: [{ name: 'warraq', source: './plugins/warraq', description: meta.description, version: pkg.version }] }, null, 2) + '\n',
+  JSON.stringify({ name: 'warraq', owner: { name: 'Yahya Aljudiey' }, metadata: { description: meta.description }, plugins: [{ name: 'warraq', source: './plugins/warraq', description: meta.description, version: pkg.version }] }, null, 2) + '\n',
 );
 for (const f of ['README.md', 'LICENSE']) {
   const src = path.join(ROOT, 'skill', f);

@@ -3,6 +3,9 @@
   "owner": {
     "name": "Yahya Aljudiey"
   },
+  "metadata": {
+    "description": "ورّاق: إخراج كتب التراث العربي والإسلامي PDF وWord بأساليب دور النشر — Typeset Arabic heritage books into print-ready PDF and Word"
+  },
   "plugins": [
     {
       "name": "warraq",
