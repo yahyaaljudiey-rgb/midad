@@ -43,12 +43,14 @@ export function pageProbe() {
     const body = pg.querySelector(':scope > .body');
     if (!body) continue;
     const box = body.getBoundingClientRect();
+    // حدّ الجسم في الصفحة: ارتفاعه في التخطيط (صفحة العنوان قد تُصغَّر بتحويلٍ فيصغر مستطيلها المرسوم)
+    const limit = box.top + (body.offsetHeight || box.height);
     // الفيض: عنصرٌ نصيٌّ ينزل عن حدّ جسم الصفحة (لا يُحسب ما خُفي عمداً)
     let over = 0;
     for (const el of body.querySelectorAll('p, li, div, span, table')) {
       if (!el.textContent.trim() || !el.getClientRects().length) continue;
       const r = el.getBoundingClientRect();
-      if (r.height && r.bottom > box.bottom + 2) over = Math.max(over, Math.round(r.bottom - box.bottom));
+      if (r.height && r.bottom > limit + 2) over = Math.max(over, Math.round(r.bottom - limit));
     }
     const flow = pg.querySelector('.flow');
     const text = (flow ? flow.textContent : body.textContent).replace(/\s+/g, ' ').trim();

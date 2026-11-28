@@ -1388,6 +1388,31 @@
       .map((f) => '<div class="cv-of"><span class="t">' + esc(colon(String(f.t || ''))) + '</span><span class="f f-' + (['line', 'dots', 'blank'].includes(f.f) ? f.f : 'dots') + '"></span></div>')
       .join('') + '</div>';
   }
+  /**
+   * صفحة العنوان في صفحةٍ صغيرة (كتيّب الجيب): زخرفة الأسلوب بمقاسٍ ثابت قد تُخرج الاسم من الصفحة،
+   * فيُصغَّر ما في الصفحة كله معاً (zoom) حتى يسعها، إلى ٦٠٪ على الأكثر
+   */
+  function fitCover(p) {
+    const body = p.el.querySelector('.body');
+    if (!body || !body.firstChild) return;
+    // ما يخرج من نصها عن جسمها (والجسم يقصّ ما خرج عنه)
+    const excess = () => {
+      const r = body.getBoundingClientRect();
+      let bottom = r.bottom;
+      for (const el of body.querySelectorAll('*')) {
+        if (!el.getClientRects().length || !(el.textContent || '').trim()) continue;
+        bottom = Math.max(bottom, el.getBoundingClientRect().bottom);
+      }
+      return bottom - r.bottom;
+    };
+    if (excess() <= 1) return;
+    // zoom يصغّر ما في الجسم بمقاساته (والمليمترات معها)؛ وموضع الجسم ومقاسه يُكتبان مقسومين عليه فيبقى في مكانه
+    const T = body.offsetTop, L = body.offsetLeft, W = body.offsetWidth, H = body.offsetHeight;
+    for (let z = 0.95; z >= 0.6 - 1e-9; z -= 0.03) {
+      body.style.cssText += ';zoom:' + z.toFixed(2) + ';top:' + (T / z).toFixed(2) + 'px;left:' + (L / z).toFixed(2) + 'px;width:' + (W / z).toFixed(2) + 'px;height:' + (H / z).toFixed(2) + 'px;right:auto;bottom:auto';
+      if (excess() <= 1) return;
+    }
+  }
   function coverPage() {
     const c = DATA.cover || {};
     const p = makePage('cover');
@@ -2397,6 +2422,8 @@
     }
     // الصور (من ملفات Word وصفحات الطباعة) تكتمل قبل الطباعة
     await Promise.race([Promise.all([...document.images].map((im) => (im.decode ? im.decode().catch(() => {}) : null))), new Promise((r) => setTimeout(r, 20000))]);
+    // صفحة العنوان تُصغَّر لتسع صفحتها بعد اكتمال صورها (قبلها تُقاس أقصر مما هي)
+    for (const p of pages) if (p.kind === 'cover') fitCover(p);
     window.__LAYOUT = {
       pageCount: pages.length,
       frontPages: front.length,

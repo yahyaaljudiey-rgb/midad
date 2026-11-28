@@ -6,7 +6,7 @@
 //   warraq toc <رقم> [--depth n]             فهرس الكتاب بصفحات المصدر (لاختيار عيّنةٍ من كلام المؤلف أو بابٍ بعينه)
 //   warraq preview <ملف.pdf> <صفحات>        صور صفحاتٍ للنظر فيها (1,5,10-12 أو last) — يحتاج pdftoppm
 //   warraq styles                            الأساليب المتاحة
-//   warraq render <رقم> [خيارات]             تنضيد مجلد (أو جزءٍ منه) إلى PDF وWord
+//   warraq render <رقم | ملف.docx | ملف.pdf>  تنضيد كتابٍ من «تراث» (مجلداً أو جزءاً منه) أو ملفٍ إلى PDF وWord
 //   warraq doctor                            هل كل ما يلزم مثبّت؟
 //
 // خيارات render:
@@ -18,6 +18,11 @@
 //   --name <اسم>         اسم الملفات (والأصل اسم الكتاب)
 //   --pdf / --docx       نوع الإخراج (والأصل PDF وحده؛ واذكرهما معاً لهما)
 //   --file <ملف.json>    كتابٌ محفوظ { book, pages } بدل رقمه
+//   --page <مقاس>        مقاس الصفحة: a4 أو a5 أو a6 أو b5 أو pocket (120×170) أو 140x200 (مم)،
+//                        وتتناسب معه مقاسات الخط والهوامش (وما ذُكر بـ--set يتقدّم)
+//   --ignore-breaks      ملف Word/PDF: تجاهل فواصل الصفحات التي فيه
+//   --compact            أقل الصفحات: لا يبدأ بابٌ ولا قسمٌ صفحةً جديدة، ولا فواصل الملف (للكتيّبات والطباعة بالصفحة)
+//   --word <k=v,…>       خيارات قراءة ملف Word: toc=file (فهرس الملف بدل فهرس ورّاق)، matn=sep|label|box|none…
 //   --print <تسلسل>      صفحات البداية في نسخة الطباعة (تُفعّلها). الأصل: half,blank,cover,blank,basmala,blank
 //                        (كلٌّ في صفحةٍ فردية والمتن فردية)؛ والأنواع blank وhalf وcover وbasmala
 //   --json               التقرير بصيغة JSON (للبرامج)
@@ -34,7 +39,7 @@ for (let i = 1; i < argv.length; i++) {
   if (!a.startsWith('--')) pos.push(a);
   else {
     const k = a.slice(2);
-    if (['pdf', 'docx', 'json', 'help'].includes(k)) opt[k] = true;
+    if (['pdf', 'docx', 'json', 'help', 'ignore-breaks', 'compact'].includes(k)) opt[k] = true;
     else if (k === 'set') opt.set.push(argv[++i]);
     else opt[k] = argv[++i];
   }
@@ -171,6 +176,75 @@ async function pagesOf(base, id, from, to) {
   return out;
 }
 
+/**
+ * ملف Word أو PDF ← كتابٌ بصفحاته (كما يستورده البرنامج). ملف PDF يُقرأ تخطيطه في Chromium بقارئ البرنامج نفسه
+ * (pdf.js) إلى ملف Word مكافئ، ثم يُستورد ذاك.
+ */
+async function importFile(base, file, kind) {
+  const { importDocx } = await import('../shared/docx-import.js');
+  const { inflateRawSync } = await import('node:zlib');
+  let bytes = new Uint8Array(fs.readFileSync(file));
+  let fileName = path.basename(file);
+  let fromPdf = null;
+  if (/\.pdf$/i.test(file)) {
+    say('يُقرأ تخطيط ملف PDF…');
+    const { chromium } = await import('playwright-core');
+    const b = await chromium.launch(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {});
+    try {
+      const page = await b.newPage();
+      await page.goto(base + '/api/styles');
+      const r = await page.evaluate(async (b64) => {
+        const pdfjs = await import('/vendor/pdfjs/pdf.min.mjs');
+        pdfjs.GlobalWorkerOptions.workerSrc = '/vendor/pdfjs/pdf.worker.min.mjs';
+        const { pdfToDocx } = await import('/shared/pdf-import.js');
+        const u8 = Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
+        try {
+          const out = await pdfToDocx(u8, { pdfjs });
+          let s = '';
+          for (let i = 0; i < out.docx.length; i += 0x8000) s += String.fromCharCode(...out.docx.subarray(i, i + 0x8000));
+          return { docx: btoa(s), info: out.info };
+        } catch (e) {
+          return { error: String((e && e.message) || e) };
+        }
+      }, Buffer.from(bytes).toString('base64'));
+      if (r.error) die(r.error);
+      bytes = new Uint8Array(Buffer.from(r.docx, 'base64'));
+      fromPdf = r.info || {};
+      fileName = fileName.replace(/\.pdf$/i, '.docx');
+    } finally {
+      await b.close();
+    }
+  }
+  // فهرس ورّاق بأرقام صفحاته الحقيقية (لا فهرس الملف بأرقامه القديمة)، إلا إن طُلب
+  let options = { toc: 'site' };
+  for (const kv of String(opt.word || '').split(',').filter(Boolean)) {
+    const [k, v] = kv.split('=');
+    options[k.trim()] = v === 'false' ? false : v === 'true' ? true : (v || '').trim();
+  }
+  if (kind === 'research') {
+    const { RESEARCH_WORD_OPTIONS } = await import('../shared/research.js');
+    options = { ...RESEARCH_WORD_OPTIONS, ...options, matn: 'none', embed: 'none' };
+  }
+  const { pages, stats, ...meta } = await importDocx(bytes, { inflate: (u8) => inflateRawSync(u8), fileName, id: 'file', options });
+  // البحث: بيانات صفحة العنوان (العنوان والباحث والمشرف والجامعة والعام) من بنيته
+  if (kind === 'research') {
+    const { researchOutline } = await import('../shared/research.js');
+    const m = researchOutline(pages).meta;
+    const c = { ...meta.cover, authorLabel: 'إعداد', editorLabel: 'إشراف' };
+    if (m) {
+      if (m.title) (c.title = m.title), (meta.name = m.title);
+      if (m.subtitle) c.subtitle = m.subtitle;
+      if (m.author) c.author = m.author;
+      if (m.supervisor) c.editor = m.supervisor;
+      if (m.date) c.edition = m.date;
+      if (m.inst && m.inst.length) c.publisher = m.inst.join(' — ');
+      if (m.meta) c.authorNote = m.meta;
+    }
+    meta.cover = c;
+  }
+  return { ...meta, pages, stats, fromPdf };
+}
+
 async function render(base) {
   const t0 = Date.now();
   const { parseVolume } = await import('../shared/parser.js');
@@ -180,18 +254,19 @@ async function render(base) {
   const { styleSettings, DEFAULT_BOOK_STYLE } = await import('../shared/presets.js');
   const { renderPdf, closeBrowser } = await import('../lib/render-pdf.js');
 
-  // ١) الكتاب: من «تراث» برقمه، أو من ملفٍ محفوظ
+  // ١) الأسلوب (قبل الكتاب: ملف Word يُقرأ بحسبه، فالبحث العلمي لا متن فيه ولا شرح)
+  const all = publicStyles();
+  const styleId = opt.style || DEFAULT_BOOK_STYLE;
+  const st = all.find((s) => s.id === styleId);
+  if (!st) die(`لا أسلوب «${styleId}». المتاح: ${all.map((s) => s.id).join('، ')}`);
+  const kind = (st.settings && st.settings.kind) === 'research' ? 'research' : 'books';
+
+  // ٢) الكتاب: من «تراث» برقمه، أو ملف Word أو PDF، أو كتابٌ محفوظ JSON
   let book, pages, cover, name, label = '';
-  if (opt.file) {
-    const fx = JSON.parse(fs.readFileSync(opt.file, 'utf8'));
-    ({ book, pages } = fx);
-    name = (book && book.meta && book.meta.name) || path.basename(opt.file, '.json');
-    cover = fx.cover || {};
-  } else {
-    const id = pos[0];
-    if (!id) die('رقم الكتاب مطلوب: warraq render 8889 --vol 1');
-    const b = await getJson(base, '/api/book?id=' + encodeURIComponent(id));
-    const vols = b.volumes && b.volumes.length ? b.volumes : [{ vol: '1', start: 1, end: b.totalPages }];
+  let parseExtra = {};
+  // المجلد والصفحات من كتابٍ بمجلداته
+  const pickRange = (vols, total) => {
+    vols = vols && vols.length ? vols : [{ vol: '1', start: 1, end: total }];
     let v = vols[0];
     if (vols.length > 1) {
       if (!opt.vol) die(`للكتاب ${vols.length} مجلدات؛ اختر بـ--vol: ${vols.map((x) => x.vol).join('، ')}`);
@@ -206,6 +281,30 @@ async function render(base) {
       from = Math.max(v.start, +m[1]);
       to = Math.min(v.end, +(m[2] || m[1]));
     }
+    return { from, to };
+  };
+  const src = pos[0] || '';
+  if (opt.file) {
+    const fx = JSON.parse(fs.readFileSync(opt.file, 'utf8'));
+    ({ book, pages } = fx);
+    name = (book && book.meta && book.meta.name) || path.basename(opt.file, '.json');
+    cover = fx.cover || {};
+  } else if (/\.(docx|pdf)$/i.test(src)) {
+    if (!fs.existsSync(src)) die('لا ملف: ' + src);
+    const imp = await importFile(base, src, kind);
+    const { from, to } = pickRange(imp.volumes, imp.pages.length);
+    pages = imp.pages.slice(from - 1, to);
+    book = imp.book;
+    cover = imp.cover || {};
+    name = imp.name || path.basename(src).replace(/\.(docx|pdf)$/i, '');
+    // تعليمات قراءة الملف (من المستورد)؛ وفقراته كاملة فلا تُوصل عبر الصفحات
+    parseExtra = { ...(imp.parse || {}), mergeBrokenParagraphs: false };
+    say(`قُرئ الملف: ${name} (${imp.pages.length} صفحة${imp.fromPdf ? '، من PDF' : ''})`);
+  } else {
+    const id = src;
+    if (!id) die('رقم الكتاب أو ملف Word/PDF مطلوب: warraq render 8889 أو warraq render بحثي.docx');
+    const b = await getJson(base, '/api/book?id=' + encodeURIComponent(id));
+    const { from, to } = pickRange(b.volumes, b.totalPages);
     say(`يُجلب: ${b.name}${label ? ' — ' + label : ''} (ص ${from}–${to})…`);
     book = b.book;
     pages = await pagesOf(base, b.id, from, to);
@@ -214,13 +313,26 @@ async function render(base) {
   }
   if (!pages || !pages.length) die('لا صفحات في الكتاب');
 
-  // ٢) الأسلوب والإعدادات
-  const all = publicStyles();
-  const styleId = opt.style || DEFAULT_BOOK_STYLE;
-  const st = all.find((s) => s.id === styleId);
-  if (!st) die(`لا أسلوب «${styleId}». المتاح: ${all.map((s) => s.id).join('، ')}`);
-  const kind = (st.settings && st.settings.kind) === 'research' ? 'research' : 'books';
-  const raw = applySets(styleSettings(st, kind), opt.set);
+  const raw = styleSettings(st, kind);
+  // --page: المقاس، وتتناسب معه الخطوط والهوامش (الخط بأس ٠٫٨٥ من نسبة العرض: يصغر أبطأ من الصفحة)
+  if (opt.page) {
+    const NAMED = { a4: [210, 297], a5: [148, 210], a6: [105, 148], b5: [176, 250], pocket: [120, 170], royal: [170, 240] };
+    const m = NAMED[String(opt.page).toLowerCase()] || (/^(\d{2,3})\s*[x×*]\s*(\d{2,3})$/i.exec(String(opt.page)) || []).slice(1).map(Number);
+    if (!m || m.length !== 2 || !m[0]) die('--page: a4 أو a5 أو a6 أو b5 أو pocket أو عرض×ارتفاع بالمم (140x200)');
+    const pg = raw.page || { w: 170, h: 240, side: 20, top: 18, bottom: 14 };
+    const k = m[0] / (pg.w || 170);
+    const kf = Math.pow(k, 0.85);
+    const half = (v) => Math.round(v * 2) / 2;
+    raw.page = { ...pg, w: m[0], h: m[1], side: half(pg.side * k), top: half(pg.top * k), bottom: half(pg.bottom * k) };
+    raw.sizes = Object.fromEntries(Object.entries(raw.sizes || {}).map(([key, v]) => [key, typeof v === 'number' ? half(v * kf) : v]));
+    if (typeof raw.indentMm === 'number') raw.indentMm = half(raw.indentMm * k);
+  }
+  // --compact: الأبواب والأقسام متصلة (وما ذُكر بـ--set يتقدّم)
+  if (opt.compact) {
+    Object.assign(raw, { headScheme: 'style', chapterNewPage: false, sharhEnd: 'ornament' });
+    opt['ignore-breaks'] = true;
+  }
+  applySets(raw, opt.set);
   // تسلسل صفحات البداية في نسخة الطباعة (--print يُفعّلها). أصل الأداة عُرف المطابع: العنوان المختصر والغلاف الداخلي والبسملة
   // كلٌّ في صفحةٍ فردية، والمتن يبدأ فردية (تسلسل البرنامج المكتبي سبع صفحات، فيبدأ المتن زوجيةً وتتوالى بيضاوان)
   let print = null;
@@ -237,7 +349,13 @@ async function render(base) {
   // ٣) التحليل والتركيب (كما يفعل البرنامج)
   say('يُحلَّل النص…');
   const quran = buildQuranIndex(fs.readFileSync(path.join(APP, 'shared', 'quran', 'quran-simple-clean.txt'), 'utf8'));
-  const parsed = parseVolume(book, pages, { matnQawluhu: settings.matnQawluhu !== false, mergeBrokenParagraphs: settings.mergeBroken !== false, quran });
+  const parsed = parseVolume(book, pages, { matnQawluhu: settings.matnQawluhu !== false, mergeBrokenParagraphs: settings.mergeBroken !== false, ...parseExtra, quran });
+  // فواصل الصفحات التي في الملف: تُعدّ (للتقرير) وتُترك إن طُلب
+  const fileBreaks = parsed.blocks.filter((b) => b.type === 'pagebreak' || (b.ps && b.ps.pb)).length;
+  if (opt['ignore-breaks']) {
+    parsed.blocks = parsed.blocks.filter((b) => b.type !== 'pagebreak');
+    for (const b of parsed.blocks) if (b.ps && b.ps.pb) b.ps = { ...b.ps, pb: false };
+  }
   const doc = composeVolume(parsed, settings);
 
   // ٤) التنضيد
@@ -270,6 +388,7 @@ async function render(base) {
     pages: layout.pageCount,
     contentPages: layout.contentPages,
     sourcePages: pages.length,
+    fileBreaks,
     headings: Object.keys(layout.headingPages || {}).length,
     typography: layout.typo,
     warnings: layout.warnings,
@@ -281,6 +400,18 @@ async function render(base) {
     // للمراجعة لا للرفض: صفحاتٌ ثلثها ممتلئ قبل صفحةٍ جديدة
     sparsePages: q.sparse.map((p) => ({ page: p.i, fill: p.fill })),
     docx,
+    // اقتراحاتٌ إن كثرت الصفحات الشحيحة: أسبابها من الإعدادات
+    hints: (() => {
+      const many = q.sparse.length + q.runts.length >= 8 && q.sparse.length + q.runts.length >= layout.contentPages * 0.08;
+      if (!many) return [];
+      const h = [];
+      if (!opt.compact) h.push('--compact (كل ما يلي معاً: أقل الصفحات)');
+      if (settings.headScheme !== 'style') h.push('--set headScheme=style (الأبواب والفصول لا تبدأ صفحاتٍ فردية ولا بيضاء قبلها؛ للكتب القصيرة الأبواب كالأربعين)');
+      if (settings.sharhEnd === 'page' && kind !== 'research') h.push('--set sharhEnd=ornament (فاصلٌ بين الأقسام بدل صفحةٍ جديدة)');
+      if (settings.chapterNewPage) h.push('--set chapterNewPage=false (الباب لا يبدأ صفحةً جديدة)');
+      if (fileBreaks >= 5 && !opt['ignore-breaks']) h.push(`--ignore-breaks (في الملف ${fileBreaks} فاصل صفحة)`);
+      return h;
+    })(),
     seconds: +((Date.now() - t0) / 1000).toFixed(1),
   };
   if (JSON_OUT) return console.log(JSON.stringify(report));
@@ -298,7 +429,8 @@ async function render(base) {
   if (bad.length) say('  يُراجع:\n' + bad.map((b) => '   - ' + b).join('\n'));
   else say('  لا عيوب في الفحص الآلي.');
   const sp = report.sparsePages;
-  if (sp.length) say(`  ${sp.length} صفحةً ثلثها ممتلئ أو أقل قبل صفحةٍ جديدة (${sp.slice(0, 12).map((x) => 'ص' + x.page).join('، ')}${sp.length > 12 ? '…' : ''})${sp.length >= 8 ? ' — كثيرة: جرّب --set sharhEnd=ornament' : ''}`);
+  if (sp.length) say(`  ${sp.length} صفحةً ثلثها ممتلئ أو أقل قبل صفحةٍ جديدة (${sp.slice(0, 12).map((x) => 'ص' + x.page).join('، ')}${sp.length > 12 ? '…' : ''})`);
+  for (const h of report.hints) say('  اقتراح: ' + h);
 }
 
 async function doctor() {
@@ -339,8 +471,8 @@ async function doctor() {
   if (!checks.every((c) => c.ok)) process.exit(1);
 }
 
-const HELP = fs.readFileSync(new URL(import.meta.url), 'utf8').split('\n').slice(1, 27).map((l) => l.replace(/^\/\/ ?/, '')).join('\n');
-if (!cmd || cmd === 'help' || opt.help) {
+const HELP = fs.readFileSync(new URL(import.meta.url), 'utf8').split('\n').slice(1, 33).map((l) => l.replace(/^\/\/ ?/, '')).join('\n');
+if (!cmd || cmd === 'help' || cmd === '--help' || cmd === '-h' || opt.help) {
   console.log(HELP);
   process.exit(0);
 }

@@ -24,7 +24,6 @@ const EXCLUDE = [
   'public/covers/builtin', // صور الأغلفة الجاهزة لاستوديو الأغلفة (١٦٠ م.ب)
   'public/covers/demo',
   'public/books',
-  'public/vendor',
   'public/admin',
   'public/muharrir',
   'public/fonts/AdwaAssalaf-Regular.ttf', // مشتقٌّ من Lotus (Linotype): لا يُعاد توزيعه

@@ -73,6 +73,9 @@ export function buildBookHtml({ doc, settings: S, cover, baseUrl, extra = null, 
   // سطور الغلاف الثانوية (العنوان الفرعي، والمؤلف، والمحقق): بنّيٌّ في الأساليب الملوّنة، ولون النص نفسه في الأحادية («حِبر»)
   const mono = [1, 2, 3, 4].every((k) => !hc[k] || String(hc[k]).toLowerCase() === String(S.textColor).toLowerCase());
   const SUB = mono ? S.textColor : '#3D2314';
+  // مقاسات الغلاف الداخلي تصغر مع الصفحة الصغيرة (كتيّب الجيب) فلا يفيض العنوان والاسم، ولا تكبر مع الكبيرة
+  const cvK = Math.max(0.55, Math.min(1, (Number(S.page && S.page.w) || 170) / 170));
+  const cpt = (v) => (v * cvK).toFixed(1) + 'pt';
   const sz = S.sizes;
   // الهامش الجانبي كما في الأسلوب (مقاسه ولونه وخطه ومحاذاته وخطه الفاصل) — والقيم نُقّيت في cleanSettings
   const SN = S.sideNote && typeof S.sideNote === 'object' ? { ...S.sideNote, font: String(S.sideNote.font || '').replace(/['"\\;{}<>]/g, '') } : {};
@@ -294,16 +297,16 @@ ${S.fileFmt ? '.tbl { line-height: 1.25; margin: 1mm 0; } .tbl td, .tbl th { pad
 .cover-frame { position: absolute; inset: 0; border: 1.4pt solid ${S.ruleColor}; padding: 1.6mm; }
 .cover-in { position: absolute; inset: 1.6mm; border: 0.5pt solid ${S.ruleColor}; display: flex; flex-direction: column; justify-content: space-between; align-items: center; text-align: center; padding: 12mm 8mm 9mm; }
 .cv-top { min-height: 10mm; }
-.cv-vol { display: inline-block; font-family: '${S.fonts.heading}', '${S.fonts.body}', ${FALLBACK}; font-weight: 700; font-size: 15pt; color: ${hc[1]}; border-top: 0.6pt solid ${S.ruleColor}; border-bottom: 0.6pt solid ${S.ruleColor}; padding: 0.5mm 6mm; }
+.cv-vol { display: inline-block; font-family: '${S.fonts.heading}', '${S.fonts.body}', ${FALLBACK}; font-weight: 700; font-size: ${cpt(15)}; color: ${hc[1]}; border-top: 0.6pt solid ${S.ruleColor}; border-bottom: 0.6pt solid ${S.ruleColor}; padding: 0.5mm 6mm; }
 .cv-mid { display: flex; flex-direction: column; align-items: center; }
-.cv-title { font-family: '${S.fonts.cover}', '${S.fonts.heading}', ${FALLBACK}; font-weight: 700; font-size: 36pt; line-height: 1.45; color: ${hc[1]}; }
-.cv-sub { font-family: '${S.fonts.heading}', '${S.fonts.body}', ${FALLBACK}; font-weight: 700; font-size: 17pt; line-height: 1.6; color: ${SUB}; margin-top: 2mm; }
+.cv-title { font-family: '${S.fonts.cover}', '${S.fonts.heading}', ${FALLBACK}; font-weight: 700; font-size: ${cpt(36)}; line-height: 1.45; color: ${hc[1]}; }
+.cv-sub { font-family: '${S.fonts.heading}', '${S.fonts.body}', ${FALLBACK}; font-weight: 700; font-size: ${cpt(17)}; line-height: 1.6; color: ${SUB}; margin-top: 2mm; }
 .cv-orn { color: ${S.ornamentColor}; margin: 9mm 0 8mm; word-spacing: 0.5em; font-size: 14pt; }
 .cv-label { font-size: 13pt; color: ${S.ornamentColor}; margin-bottom: 1mm; }
-.cv-author { font-family: '${NAMES}', '${S.fonts.cover}', ${FALLBACK}; font-weight: 700; font-size: 22pt; line-height: 1.6; color: ${SUB}; }
+.cv-author { font-family: '${NAMES}', '${S.fonts.cover}', ${FALLBACK}; font-weight: 700; font-size: ${cpt(22)}; line-height: 1.6; color: ${SUB}; }
 .cv-note { font-size: 12pt; color: #5b4a3c; }
 .cv-gap { height: 9mm; }
-.cv-editor { font-family: '${NAMES}', '${S.fonts.heading}', ${FALLBACK}; font-weight: 700; font-size: 18pt; line-height: 1.7; color: ${SUB}; max-width: 110mm; }
+.cv-editor { font-family: '${NAMES}', '${S.fonts.heading}', ${FALLBACK}; font-weight: 700; font-size: ${cpt(18)}; line-height: 1.7; color: ${SUB}; max-width: 110mm; }
 .cv-bottom { font-size: 11pt; line-height: 1.7; color: #4a3a2e; }
 /* الفهرس */
 .toc-title { text-align: center; font-family: '${S.fonts.heading}', '${S.fonts.body}', ${FALLBACK}; font-weight: 700; font-size: ${sz.h1}pt; color: ${hc[1]}; line-height: 1.5; margin: 2mm 0 2mm; }
