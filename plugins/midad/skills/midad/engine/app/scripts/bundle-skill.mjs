@@ -1,6 +1,6 @@
-// يبني مستودع مهارة ورّاق العام (إضافة Claude Code): المهارة من skill/warraq، والمحرّك من app بلا ما لا يلزم التنضيد
+// يبني مستودع مهارة «المِداد» العام (إضافة Claude Code): المهارة من skill/midad، والمحرّك من app بلا ما لا يلزم التنضيد
 // ولا ما لا يجوز نشره (خط «أضواء السلف» مشتقٌّ من Lotus التجاري).
-//   node app/scripts/bundle-skill.mjs [مجلد الإخراج]     (الأصل: ../warraq-skill بجانب المستودع)
+//   node app/scripts/bundle-skill.mjs [مجلد الإخراج]     (الأصل: ../midad بجانب المستودع)
 import fs from 'node:fs';
 import path from 'node:path';
 import { execSync } from 'node:child_process';
@@ -8,9 +8,9 @@ import { fileURLToPath } from 'node:url';
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const APP = path.join(ROOT, 'app');
-const OUT = path.resolve(process.argv[2] || path.join(ROOT, '..', 'warraq-skill'));
-const PLUGIN = path.join(OUT, 'plugins', 'warraq');
-const SKILL = path.join(PLUGIN, 'skills', 'warraq');
+const OUT = path.resolve(process.argv[2] || path.join(ROOT, '..', 'midad'));
+const PLUGIN = path.join(OUT, 'plugins', 'midad');
+const SKILL = path.join(PLUGIN, 'skills', 'midad');
 const ENGINE = path.join(SKILL, 'engine');
 
 // ما لا يدخل المحرّك المنشور (بالنسبة إلى app/)
@@ -56,7 +56,7 @@ const PLUGIN_VERSION = pkg.version.split('.').slice(0, 2).join('.') + '.' + coun
 // ١) المهارة (يُبقى .git في مجلد الإخراج إن كان مستودعاً)
 fs.rmSync(path.join(OUT, 'plugins'), { recursive: true, force: true });
 fs.mkdirSync(SKILL, { recursive: true });
-copyTree(path.join(ROOT, 'skill', 'warraq'), SKILL);
+copyTree(path.join(ROOT, 'skill', 'midad'), SKILL);
 
 // ٢) المحرّك
 fs.mkdirSync(path.join(ENGINE, 'app'), { recursive: true });
@@ -80,11 +80,11 @@ fs.writeFileSync(path.join(SKILL, 'references', 'styles.md'), md);
 
 // ٤) الإضافة وسوقها
 const meta = {
-  name: 'warraq',
-  description: 'ورّاق: إخراج كتب التراث العربي والإسلامي PDF وWord بأساليب دور النشر — Typeset Arabic heritage books into print-ready PDF and Word',
+  name: 'midad',
+  description: 'المِداد: إخراج كتب التراث العربي والإسلامي PDF وWord بأساليب دور النشر وأغلفتها، بمحرّك ورّاق — Typeset Arabic heritage books into print-ready PDF and Word',
   version: PLUGIN_VERSION,
   author: { name: 'Yahya Aljudiey' },
-  homepage: 'https://github.com/yahyaaljudiey-rgb/warraq-skill',
+  homepage: 'https://github.com/yahyaaljudiey-rgb/midad',
   license: 'MIT',
   keywords: ['arabic', 'typesetting', 'turath', 'islamic', 'pdf', 'docx', 'kashida'],
 };
@@ -93,7 +93,7 @@ fs.writeFileSync(path.join(PLUGIN, '.claude-plugin', 'plugin.json'), JSON.string
 fs.mkdirSync(path.join(OUT, '.claude-plugin'), { recursive: true });
 fs.writeFileSync(
   path.join(OUT, '.claude-plugin', 'marketplace.json'),
-  JSON.stringify({ name: 'warraq', owner: { name: 'Yahya Aljudiey' }, metadata: { description: meta.description }, plugins: [{ name: 'warraq', source: './plugins/warraq', description: meta.description, version: PLUGIN_VERSION }] }, null, 2) + '\n',
+  JSON.stringify({ name: 'midad', owner: { name: 'Yahya Aljudiey' }, metadata: { description: meta.description }, plugins: [{ name: 'midad', source: './plugins/midad', description: meta.description, version: PLUGIN_VERSION }] }, null, 2) + '\n',
 );
 if (fs.existsSync(path.join(ROOT, 'skill', 'media'))) {
   fs.rmSync(path.join(OUT, 'media'), { recursive: true, force: true });

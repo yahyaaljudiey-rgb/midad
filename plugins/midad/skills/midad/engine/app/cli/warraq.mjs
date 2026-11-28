@@ -36,6 +36,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { APP, startServer, pageProbe, qualityIssues, docxFootnotes } from './lib.mjs';
 
+// اسم الأداة كما شُغّلت: «midad» من مهارة المِداد، و«warraq» من البرنامج نفسه
+const PROG = /midad/i.test(path.basename(process.argv[1] || '')) ? 'midad' : 'warraq';
 const argv = process.argv.slice(2);
 const cmd = argv[0];
 const pos = [];
@@ -73,7 +75,7 @@ async function getJson(base, p) {
 
 async function search(base) {
   const q = pos.join(' ').trim();
-  if (q.length < 2) die('اكتب كلمتين للبحث: warraq search الفتح المبين');
+  if (q.length < 2) die(`اكتب كلمتين للبحث: ${PROG} search الفتح المبين`);
   const j = await getJson(base, '/api/search?q=' + encodeURIComponent(q));
   const res = (j.results || []).filter((r) => r.id).slice(0, 25);
   if (JSON_OUT) return console.log(JSON.stringify({ ok: true, results: res.map(({ id, name, author, cat, src, srcName, source }) => ({ id, name, author, cat, src, srcName, match: source })) }));
@@ -83,7 +85,7 @@ async function search(base) {
 
 async function info(base) {
   const id = pos[0];
-  if (!id) die('رقم الكتاب مطلوب: warraq info 8889');
+  if (!id) die(`رقم الكتاب مطلوب: ${PROG} info 8889`);
   const b = await getJson(base, '/api/book?id=' + encodeURIComponent(id));
   const out = { ok: true, id: b.id, name: b.name, src: b.srcName, totalPages: b.totalPages, printedPages: b.printedPages, volumes: (b.volumes || []).map((v) => ({ vol: v.vol, pages: v.pages, start: v.start, end: v.end })), cover: b.cover, info: b.info, link: b.link };
   if (JSON_OUT) return console.log(JSON.stringify(out));
@@ -95,7 +97,7 @@ async function info(base) {
 
 async function toc(base) {
   const id = pos[0];
-  if (!id) die('رقم الكتاب مطلوب: warraq toc 8889');
+  if (!id) die(`رقم الكتاب مطلوب: ${PROG} toc 8889`);
   const b = await getJson(base, '/api/book?id=' + encodeURIComponent(id));
   const depth = +opt.depth || 2;
   const hs = ((b.book && b.book.indexes && b.book.indexes.headings) || []).filter((h) => h.level <= depth);
@@ -106,7 +108,7 @@ async function toc(base) {
 
 async function preview() {
   const [file, spec] = pos;
-  if (!file || !spec) die('warraq preview ملف.pdf 1,5,10-12 [--out مجلد]');
+  if (!file || !spec) die(`${PROG} preview ملف.pdf 1,5,10-12 [--out مجلد]`);
   const { spawnSync } = await import('node:child_process');
   const info = spawnSync('pdfinfo', [file], { encoding: 'utf8' });
   if (info.error) die('preview يحتاج pdftoppm وpdfinfo (poppler-utils). أو افتح ملف PDF بأداة قراءة الملفات مباشرة.');
@@ -184,7 +186,7 @@ async function cover(base) {
     info = { cover: b.cover, name: b.name };
     const v = opt.vol && b.volumes ? b.volumes.find((x) => String(x.vol) === String(opt.vol)) : null;
     estimate = Math.round((v ? v.pages : b.totalPages) * 1.5);
-  } else die('رقم الكتاب أو ملفه مطلوب: warraq cover 8889 --design tajlid');
+  } else die(`رقم الكتاب أو ملفه مطلوب: ${PROG} cover 8889 --design tajlid`);
   const label = opt.vol ? volLabel(opt.vol) : '';
   const book = coverBook(info.cover, info.name, label);
   const pages = +opt.pages || estimate;
@@ -211,7 +213,7 @@ async function cover(base) {
     if (JSON_OUT) return console.log(JSON.stringify({ ok: true, sheet, designs: made }));
     say(`صفحة التصاميم: ${sheet}`);
     for (const x of made) say(`  ${x.design.padEnd(8)} ${x.name} (التنويع ${x.palette})  ${x.file}`);
-    say('اختر تصميماً ثم: warraq cover ' + (src || '…') + ' --design <الاسم> [--palette رقم]');
+    say(`اختر تصميماً ثم: ${PROG} cover ` + (src || '…') + ' --design <الاسم> [--palette رقم]');
     return;
   }
   const c = await writeCover({ book, design: opt.design || 'auto', trim, pages, styleId: opt.style || '', outDir, base0 });
@@ -412,7 +414,7 @@ async function render(base) {
     say(`قُرئ الملف: ${name} (${imp.pages.length} صفحة${imp.fromPdf ? '، من PDF' : ''})`);
   } else {
     const id = src;
-    if (!id) die('رقم الكتاب أو ملف Word/PDF مطلوب: warraq render 8889 أو warraq render بحثي.docx');
+    if (!id) die(`رقم الكتاب أو ملف Word/PDF مطلوب: ${PROG} render 8889 أو ${PROG} render بحثي.docx`);
     const b = await getJson(base, '/api/book?id=' + encodeURIComponent(id));
     const { from, to } = pickRange(b.volumes, b.totalPages);
     say(`يُجلب: ${b.name}${label ? ' — ' + label : ''} (ص ${from}–${to})…`);
@@ -606,7 +608,7 @@ async function doctor() {
   if (!checks.every((c) => c.ok)) process.exit(1);
 }
 
-const HELP = fs.readFileSync(new URL(import.meta.url), 'utf8').split('\n').slice(1, 39).map((l) => l.replace(/^\/\/ ?/, '')).join('\n');
+const HELP = fs.readFileSync(new URL(import.meta.url), 'utf8').split('\n').slice(1, 39).map((l) => l.replace(/^\/\/ ?/, '').replace(/\bwarraq /g, PROG + ' ')).join('\n').replace(/^ورّاق بلا واجهة/, PROG === 'midad' ? 'المِداد (بمحرّك ورّاق)' : 'ورّاق بلا واجهة');
 if (!cmd || cmd === 'help' || cmd === '--help' || cmd === '-h' || opt.help) {
   console.log(HELP);
   process.exit(0);
@@ -623,4 +625,4 @@ else if (['search', 'info', 'toc', 'render', 'cover'].includes(cmd)) {
   } finally {
     s.stop();
   }
-} else die(`أمرٌ غير معروف: ${cmd}. اكتب warraq help`);
+} else die(`أمرٌ غير معروف: ${cmd}. اكتب ${PROG} help`);

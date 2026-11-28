@@ -1,6 +1,6 @@
 #!/usr/bin/env node
-// تثبيت محرّك ورّاق لهذه المهارة: يُنسخ من مجلد المهارة (engine/) إلى ‎~/.warraq/engine‎،
-// ويُثبَّت ما يلزمه (playwright-core وChromium بلا واجهة)، ثم يُفحص بـ«warraq doctor».
+// تثبيت محرّك ورّاق لمهارة «المِداد»: يُنسخ من مجلد المهارة (engine/) إلى ‎~/.midad/engine‎،
+// ويُثبَّت ما يلزمه (playwright-core وChromium بلا واجهة)، ثم يُفحص بـ«midad doctor».
 // يُعاد تشغيله بأمان: لا يُنسخ ولا يُثبَّت إلا ما تغيّر.
 //   node scripts/setup.mjs            التثبيت أو التحديث
 //   node scripts/setup.mjs --force    إعادة النسخ والتثبيت
@@ -12,7 +12,7 @@ import { fileURLToPath } from 'node:url';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const SRC = path.join(HERE, '..', 'engine');
-const HOME = process.env.WARRAQ_HOME || path.join(os.homedir(), '.warraq');
+const HOME = process.env.MIDAD_HOME || path.join(os.homedir(), '.midad');
 const DEST = path.join(HOME, 'engine');
 const FORCE = process.argv.includes('--force');
 const npm = process.platform === 'win32' ? 'npm.cmd' : 'npm';
@@ -31,10 +31,10 @@ const ver = (dir) => {
 };
 
 if (+process.versions.node.split('.')[0] < 18) {
-  console.error('✗ ورّاق يحتاج Node.js 18.17 فأحدث (https://nodejs.org)');
+  console.error('✗ المِداد يحتاج Node.js 18.17 فأحدث (https://nodejs.org)');
   process.exit(1);
 }
-if (!fs.existsSync(path.join(SRC, 'app', 'cli', 'warraq.mjs'))) {
+if (!fs.existsSync(path.join(SRC, 'app', 'cli', 'midad.mjs'))) {
   console.error('✗ لم أجد المحرّك في ' + SRC);
   process.exit(1);
 }
@@ -73,6 +73,6 @@ if (!run(npx, ['playwright-core', 'install', 'chromium-headless-shell'], appDir)
 }
 
 // ٤) الفحص
-const ok = run(process.execPath, [path.join(appDir, 'cli', 'warraq.mjs'), 'doctor'], appDir);
-console.log(ok ? `\n✓ جاهز. الأداة: node "${path.join(appDir, 'cli', 'warraq.mjs')}"` : '\nبقي ما يحتاج علاجاً (انظر أعلاه).');
+const ok = run(process.execPath, [path.join(appDir, 'cli', 'midad.mjs'), 'doctor'], appDir);
+console.log(ok ? `\n✓ جاهز. الأداة: node "${path.join(appDir, 'cli', 'midad.mjs')}"` : '\nبقي ما يحتاج علاجاً (انظر أعلاه).');
 process.exit(ok ? 0 : 1);
