@@ -2,7 +2,7 @@
 import { coverHtml } from '../shared/cover-art.js';
 import { fontFaceCss } from './fonts.js';
 
-const FAMS = ['Amiri', 'Aref Ruqaa', 'Reem Kufi', 'El Messiri', 'Rakkas', 'Warraq Signs'];
+const FAMS = ['Amiri', 'Aref Ruqaa', 'Reem Kufi', 'El Messiri', 'Rakkas', 'Kufam', 'Noto Sans Old South Arabian', 'Warraq Signs'];
 
 /**
  * @param {object} o  خيارات coverHtml (book, design, trim, pages, paper, spineMm, bleed, marks, palette, isbn, styleId, spineDown)

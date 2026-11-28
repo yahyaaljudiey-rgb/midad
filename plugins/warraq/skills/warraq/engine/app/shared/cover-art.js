@@ -16,6 +16,7 @@ export const DESIGNS = {
   zellij: { name: 'زليج', desc: 'فسيفساء نجومٍ ملوّنةٍ متعاشقة في أعلى الغلاف، على هيئة زليج المغرب' },
   sarlawh: { name: 'سرلوح', desc: 'ورقٌ عاجيٌّ بسرلوحٍ مذهّب وجدولٍ بخطوطٍ حمراء وزرقاء وذهبية، كافتتاحية المخطوط' },
   hibr: { name: 'حبر', desc: 'أسودٌ خالص وتحميرٌ أحمر واحد، على هيئة الطبعات العلمية القديمة' },
+  musnad: { name: 'مسند', desc: 'نقشٌ بخط المسند يكتب عنوان الكتاب ومؤلفه بحروف سبأ على حجرٍ أو برونز، وتحته العنوان بالكوفي الهندسي وإفريز معابد مأرب' },
   sanaa: { name: 'صنعاء', desc: 'آجرٌّ بنّيٌّ تشقّه أفاريز الجصّ البيضاء، وقمريةٌ من زجاجٍ ملوّن فوق نافذة العنوان، على هيئة بيوت صنعاء القديمة' },
 };
 
@@ -52,6 +53,11 @@ const PALETTES = {
     { brick: '#6e3d26', deep: '#4f2a19', gypsum: '#f4efe6', glass: ['#b8312f', '#2f5d9e', '#2e8b57', '#e0a526'], text: '#4f2a19' },
     { brick: '#2a2f4a', deep: '#1c2035', gypsum: '#f1ede4', glass: ['#c0392b', '#e1a730', '#3d8d63', '#5aa0d6'], text: '#1c2035' },
     { brick: '#8a4b2c', deep: '#663520', gypsum: '#f6f0e4', glass: ['#9e2a2b', '#1f6f8b', '#d9a441', '#58875a'], text: '#663520' },
+  ],
+  musnad: [
+    { ground: '#d9cbad', plate: '#cdbd9b', carve: '#7d2f1e', bar: '#b7a37c', title: '#3a2817', text: '#3a2817', name: 'حجر' },
+    { ground: '#3d2b19', plate: '#4a3520', carve: '#d4ad61', bar: '#6b4f2f', title: '#e2c27c', text: '#eadbbd', name: 'برونز' },
+    { ground: '#262523', plate: '#2f2e2b', carve: '#e4d9c6', bar: '#46443f', title: '#e4d9c6', text: '#cfc5b3', name: 'بازلت' },
   ],
   hibr: [
     { paper: '#ffffff', ink: '#111111', red: '#a3201b' },
@@ -419,6 +425,81 @@ function sanaa(c) {
   };
 }
 
+// العربية بحروف المسند (العربية الجنوبية القديمة)، حرفاً بحرف؛ وما لا يقابله حرفٌ يسقط
+const MUSNAD = { ه: 0x10a60, ل: 0x10a61, ح: 0x10a62, م: 0x10a63, ق: 0x10a64, و: 0x10a65, ش: 0x10a66, ر: 0x10a67, ب: 0x10a68, ت: 0x10a69, س: 0x10a6a, ك: 0x10a6b, ن: 0x10a6c, خ: 0x10a6d, ص: 0x10a6e, ف: 0x10a70, ا: 0x10a71, ع: 0x10a72, ض: 0x10a73, ج: 0x10a74, د: 0x10a75, غ: 0x10a76, ط: 0x10a77, ز: 0x10a78, ذ: 0x10a79, ي: 0x10a7a, ث: 0x10a7b, ظ: 0x10a7c };
+export function toMusnad(text) {
+  return String(text || '')
+    .replace(/[\u064B-\u065F\u0670\u0640]/g, '')
+    .replace(/[أإآٱء]/g, 'ا')
+    .replace(/ؤ/g, 'و')
+    .replace(/[ئى]/g, 'ي')
+    .replace(/ة/g, 'ت')
+    .split(/\s+/)
+    .map((w) => [...w].map((ch) => (MUSNAD[ch] ? String.fromCodePoint(MUSNAD[ch]) : '')).join(''))
+    .filter(Boolean);
+}
+
+function musnad(c) {
+  const { w, h, P, R, book } = c;
+  // النقش: كلمات العنوان والمؤلف بالمسند، تتكرر حتى تملأ الأسطر، وبين الكلمات الخطّ القائم كما في نقوش سبأ
+  const words = [...toMusnad(book.title), ...toMusnad(book.author || '')];
+  const nLines = 5 + Math.floor(R() * 2);
+  // كل سطرٍ نحو ستة عشر حرفاً (بكلماتٍ كاملة)، فلا يزدحم ولا يفرغ
+  const len = (x) => [...x].length;
+  const lines = [];
+  let k = Math.floor(R() * Math.max(1, words.length));
+  for (let i = 0; i < nLines && words.length; i++) {
+    const ws = [words[k++ % words.length]];
+    let n = len(ws[0]);
+    while (n + len(words[k % words.length]) <= 17 && ws.length < 5) {
+      n += len(words[k % words.length]);
+      ws.push(words[k++ % words.length]);
+    }
+    lines.push(ws.map((x) => `<span class="mw">${x}</span>`).join('<span class="md"></span>'));
+  }
+  const insTop = h * 0.08, insH = h * (0.4 + R() * 0.04);
+  // إفريز معابد مأرب: ألواحٌ غائرة متدرّجة (النوافذ الصمّاء)
+  const fr = (y, fh) => {
+    const n = Math.round(w / (fh * 0.55));
+    const u = w / n;
+    let g = '';
+    for (let i = 0; i < n; i++) {
+      const x = i * u;
+      g += `<rect x="${f2(x + u * 0.12)}" y="${f2(y)}" width="${f2(u * 0.76)}" height="${f2(fh)}" fill="${P.bar}"/>`;
+      g += `<rect x="${f2(x + u * 0.3)}" y="${f2(y + fh * 0.18)}" width="${f2(u * 0.4)}" height="${f2(fh * 0.64)}" fill="${P.ground}"/>`;
+      g += `<rect x="${f2(x + u * 0.42)}" y="${f2(y + fh * 0.32)}" width="${f2(u * 0.16)}" height="${f2(fh * 0.36)}" fill="${P.bar}"/>`;
+    }
+    return g;
+  };
+  const fh = h * 0.05;
+  const art = (withPlate) =>
+    `<svg class="art" viewBox="0 0 ${f2(w)} ${f2(h)}" preserveAspectRatio="none"><rect width="${f2(w)}" height="${f2(h)}" fill="${P.ground}"/>` +
+    (withPlate ? `<rect x="${f2(w * 0.07)}" y="${f2(insTop)}" width="${f2(w * 0.86)}" height="${f2(insH)}" fill="${P.plate}" stroke="${P.bar}" stroke-width="${f2(w * 0.012)}"/>` : '') +
+    fr(h * 0.875, fh) + `</svg>`;
+  return {
+    css: `.face{background:${P.ground};color:${P.text}} .spine{background:${P.plate};color:${P.carve}}
+      .ms-ins{position:absolute;left:${f2(w * 0.11)}mm;right:${f2(w * 0.11)}mm;top:${f2(insTop + h * 0.025)}mm;height:${f2(insH - h * 0.05)}mm;display:flex;flex-direction:column;justify-content:space-between;direction:rtl}
+      .ms-ins .ml{display:flex;justify-content:center;align-items:center;white-space:nowrap;font-family:'Noto Sans Old South Arabian';color:${P.carve};font-size:${f2(insH / nLines * 0.5)}mm;line-height:1;padding-bottom:${f2(insH / nLines * 0.12)}mm;border-bottom:${f2(w * 0.006)}mm solid ${P.bar}}
+      .ms-ins .ml:last-child{border-bottom:0}
+      .ms-ins .md{display:inline-block;flex:none;margin:0 ${f2(w * 0.012)}mm;width:${f2(w * 0.006)}mm;height:${f2(insH / nLines * 0.42)}mm;background:${P.carve};opacity:.75}
+      .ms-title{position:absolute;left:9%;right:9%;top:${f2(insTop + insH + h * 0.05)}mm;height:${f2(h * 0.2)}mm;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+      .ms-title .t{font-family:'Kufam';font-weight:700;line-height:1.3;color:${P.title}}
+      .ms-title .sub{font-family:'Amiri';font-size:4.2mm;margin-top:1.5mm}
+      .ms-auth{position:absolute;left:9%;right:9%;bottom:${f2(h * 0.17)}mm;text-align:center;font-family:'Amiri';font-weight:700}
+      .ms-auth .ed{font-weight:400;font-size:3.6mm;margin-top:1mm;opacity:.9}
+      .ms-blurb{position:absolute;left:12%;right:12%;top:${f2(h * 0.12)}mm;max-height:${f2(h * 0.55)}mm;font-family:'Amiri';font-size:3.9mm;line-height:1.85;text-align:justify}
+      .ms-pub{position:absolute;left:0;right:0;bottom:${f2(h * 0.16)}mm;text-align:center;font-family:'Kufam';font-weight:600;font-size:4.4mm;color:${P.title}}
+      .back .barcode{bottom:${f2(h * 0.145 + 3)}mm}`,
+    front:
+      art(true) +
+      `<div class="ms-ins">${lines.map((l) => `<div class="ml">${l}</div>`).join('')}</div>` +
+      `<div class="ms-title"><div class="t fit" data-max="13">${esc(book.title)}</div>${book.subtitle ? `<div class="sub">${esc(book.subtitle)}</div>` : ''}${book.vol ? `<div class="sub">${esc(book.vol)}</div>` : ''}</div>` +
+      `<div class="ms-auth"><div class="fit1" data-max="6">${esc(book.author || '')}</div>${book.editor ? `<div class="ed">${esc(book.editorLabel || 'تحقيق')}: ${esc(book.editor)}</div>` : ''}</div>`,
+    back: art(false) + (book.blurb ? `<div class="ms-blurb fit-box">${esc(book.blurb)}</div>` : '') + (book.publisher ? `<div class="ms-pub">${esc(book.publisher)}</div>` : ''),
+    spine: spineStack(c, ''),
+  };
+}
+
 /** نصوص الكعب: العنوان، والمؤلف، والمجلد، بخطٍّ يُصغَّر ليسع (والفاصل بينها زخرفة العائلة) */
 function spineStack(c, sep) {
   const { book } = c;
@@ -452,7 +533,7 @@ export function ean13Svg(isbn) {
   return `<svg viewBox="0 0 ${f2(W)} 27" width="${f2(W)}mm" height="27mm"><rect width="100%" height="100%" fill="#fff"/><g fill="#000">${rects}</g><text x="${f2(W / 2)}" y="26" font-size="2.6" text-anchor="middle" font-family="Amiri">${d.replace(/^(\d{3})(\d)(\d{4})(\d{4})(\d)$/, '$1-$2-$3-$4-$5')}</text></svg>`;
 }
 
-const FAMILIES = { tajlid, girih, kufi, zellij, sarlawh, hibr, sanaa };
+const FAMILIES = { tajlid, girih, kufi, zellij, sarlawh, hibr, sanaa, musnad };
 
 /** العائلة المناسبة إن لم تُختر: بحسب أسلوب الكتاب ثم بالعنوان */
 export function pickDesign(book, styleId = '') {
@@ -493,7 +574,7 @@ export function coverHtml(o) {
   const spineCss = s >= 6
     ? `.spine .sp-run{position:absolute;left:50%;top:50%;width:${f2(h * 0.86)}mm;height:${f2(s)}mm;transform:translate(-50%,-50%) rotate(${o.spineDown ? 90 : -90}deg);display:flex;flex-direction:row-reverse;align-items:center;justify-content:center;gap:4mm;white-space:nowrap;direction:rtl}
        .spine .sp-run>*{white-space:nowrap;flex-shrink:0}
-       .spine .sp-t{font-family:${design === 'kufi' ? "'Reem Kufi'" : design === 'zellij' ? "'El Messiri'" : design === 'hibr' || design === 'girih' ? "'Amiri'" : design === 'sanaa' ? "'Rakkas'" : "'Aref Ruqaa'"};font-weight:700}
+       .spine .sp-t{font-family:${design === 'kufi' ? "'Reem Kufi'" : design === 'zellij' ? "'El Messiri'" : design === 'hibr' || design === 'girih' ? "'Amiri'" : design === 'sanaa' ? "'Rakkas'" : design === 'musnad' ? "'Kufam'" : "'Aref Ruqaa'"};font-weight:700}
        .spine .sp-a{font-family:'Amiri';opacity:.9}
        .spine .sp-v{font-family:'Amiri';font-weight:700}
        .spine .sp-dot{width:1.4mm;height:1.4mm;transform:rotate(45deg);background:currentColor;opacity:.8}
@@ -554,6 +635,19 @@ ${mk}</div>
     let mm = 4.8; el.style.fontSize = mm + 'mm';
     while (mm > 2.8 && el.scrollHeight > el.clientHeight + 1) { mm -= 0.1; el.style.fontSize = mm + 'mm'; }
     if (el.scrollHeight > el.clientHeight + 1) flag('blurb');
+  }
+  // أسطر النقش: يصغر خطّ السطر إن ضاق عنه
+  // (والسطر القصير تتباعد حروفه حتى يملأ السطر كله، كالنقوش الكبيرة: لا فجوات بين الكلمات)
+  for (const el of document.querySelectorAll('.ms-ins .ml')) {
+    let fs = parseFloat(getComputedStyle(el).fontSize);
+    while (fs > 6 && el.scrollWidth > el.clientWidth + 1) { fs -= 0.5; el.style.fontSize = fs + 'px'; }
+    const ws = el.querySelectorAll('.mw');
+    const used = () => [...el.children].reduce((a, x) => a + x.getBoundingClientRect().width + parseFloat(getComputedStyle(x).marginLeft) * 2, 0);
+    const n = [...ws].reduce((a, x) => a + [...x.textContent].length, 0);
+    if (n) {
+      const ls = Math.max(0, (el.clientWidth - used()) / n);
+      for (const x of ws) x.style.letterSpacing = Math.min(ls, fs * 1.2) + 'px';
+    }
   }
   const run = document.querySelector('.sp-run');
   if (run && getComputedStyle(run).display !== 'none') {

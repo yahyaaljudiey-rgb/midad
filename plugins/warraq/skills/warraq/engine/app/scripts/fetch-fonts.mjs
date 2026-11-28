@@ -25,6 +25,8 @@ const FILES = [
   ['markazitext/MarkaziText%5Bwght%5D.ttf', ['MarkaziText-Regular.ttf', 'MarkaziText-Bold.ttf'], '424b7331681160ff2a4b209bfc356ea9564d429a7daea43ee4dc28de8ff4f9fe'],
   ['reemkufi/ReemKufi%5Bwght%5D.ttf', ['ReemKufi-Regular.ttf', 'ReemKufi-Bold.ttf'], '33ead1986cd48c138c4d906c9e5a6341877268461f97623409a2014de1cd4aa4'],
   ['elmessiri/ElMessiri%5Bwght%5D.ttf', ['ElMessiri-Regular.ttf', 'ElMessiri-Bold.ttf'], '5d58d5259d2accccba39cffe12e1226e88b6afc5150e3605eb2a9c2fe06ccab0'],
+  // خط المسند (العربية الجنوبية القديمة): لغلاف «مسند»
+  ['notosansoldsoutharabian/NotoSansOldSouthArabian-Regular.ttf', ['NotoSansOldSouthArabian-Regular.ttf'], '54df22db482aef96a0f4aa7eb9e0a7bc92f4af281dec93ca7d16d03a42ef20a5'],
 ];
 
 fs.mkdirSync(DIR, { recursive: true });
