@@ -231,7 +231,7 @@ export function createMutunPanel(host, o) {
     const placeBody =
       `<div class="mu-tiles t3">${tile('mPlace', 'page', m.mPlace, 'صفحةٌ تقابله', 'المتن في صفحة والتعليق في التي تقابلها', ICON.page)}${tile('mPlace', 'below', m.mPlace, 'تحته', 'بعد فاصلٍ في صفحته', ICON.below)}${tile('mPlace', 'side', m.mPlace, 'بجانبه', 'هامشٌ بطول الصفحة', ICON.side)}</div>` +
       // «كما في الملف»: موضع التعليق في الملف نفسه (في خلفية صفحته مثلاً)، فلا يُزاد عليه شيء — حتى يُختار موضعٌ من هذه
-      (m.mPlace === 'none' ? `<p class="mu-note">كما في الملف: موضع التعليق من الملف نفسه (في صفحته أو خلفيتها)، فلا يزيد ورّاق عليه شيئاً. اختر موضعاً مما فوق ليضعه ورّاق.</p>` : '') +
+      (m.mPlace === 'none' ? `<p class="mu-note">كما في الملف: موضع التعليق من الملف نفسه (في صفحته أو خلفيتها)، فلا يزيد المِداد عليه شيئاً. اختر موضعاً مما فوق ليضعه المِداد.</p>` : '') +
       (m.mPlace === 'page'
         ? `<div class="mu-row"><span class="mu-l">جهة المتن</span><div class="mu-tiles t3 sm">${tile('mSide', 'right', m.mSide, 'المتن يميناً', 'والتعليق يساراً', ICON.right)}${tile('mSide', 'left', m.mSide, 'المتن يساراً', 'والتعليق يميناً', ICON.left)}${tile('mSide', 'free', m.mSide, 'بلا تقابل', 'يلي المتنَ تعليقُه', ICON.free)}</div></div>` +
           `<div class="mu-row two">${sw('mCenter', m.mCenter, 'المتن في وسط صفحته', 'إن لم يملأها')}<span class="mu-inl"><span class="mu-l">صفحات التعليق</span>${counter('mPages', m.mPages, MUTUN_LIMITS.mPages, '', 'صفحات التعليق لكل جزء')}</span></div>` +
@@ -241,7 +241,7 @@ export function createMutunPanel(host, o) {
           : `<div class="mu-row"><span class="mu-l">جهة الهامش</span>${seg('mSide', m.mSide, [['right', 'يسار المتن'], ['left', 'يمين المتن'], ['free', 'الحافة الخارجية']])}</div>` +
             `<div class="mu-row"><span class="mu-l">عرض الهامش</span><span class="mu-range"><input type="range" min="${MUTUN_LIMITS.mSideW[0]}" max="${MUTUN_LIMITS.mSideW[1]}" step="2" value="${m.mSideW}" data-k="mSideW" aria-label="عرض الهامش"><output>${ar(m.mSideW)}٪</output></span></div>` +
             (poem ? `<p class="mu-note">في الهامش يضيق السطر: فالبيت شطرٌ في سطر، والشطر الثاني تحته.</p>` : ''));
-    const keepCard = `<div class="mu-keep${keep ? ' on' : ''}">${sw('mKeep', keep, 'لا تمسّ ترتيب الكتاب', keep ? 'الأجزاء ثابتةٌ كما هي، لا يعيد ورّاق تقسيمها ولا تنضيدها؛ وتغيّرها أنت في المحرِّر: حدّد بيتاً أو فقرة ثم «اجعله جزءاً وحده» أو «ابدأ جزءاً من هنا» أو «ضمّه».' : 'يثبّت الأجزاء كما تراها الآن، فلا يعيد ورّاق تقسيمها ولا تنضيدها إذا عدّلت المتن في المحرِّر.')}</div>`;
+    const keepCard = `<div class="mu-keep${keep ? ' on' : ''}">${sw('mKeep', keep, 'لا تمسّ ترتيب الكتاب', keep ? 'الأجزاء ثابتةٌ كما هي، لا يعيد المِداد تقسيمها ولا تنضيدها؛ وتغيّرها أنت في المحرِّر: حدّد بيتاً أو فقرة ثم «اجعله جزءاً وحده» أو «ابدأ جزءاً من هنا» أو «ضمّه».' : 'يثبّت الأجزاء كما تراها الآن، فلا يعيد المِداد تقسيمها ولا تنضيدها إذا عدّلت المتن في المحرِّر.')}</div>`;
     const divideBody =
       keepCard +
       (keep
@@ -321,7 +321,7 @@ export function createMutunPanel(host, o) {
           (own.fields.length < OWNER_MAX
             ? `<div class="mu-of add"><input type="text" data-of-new maxlength="40" placeholder="خانة أخرى، مثل: الرقم الأكاديمي" aria-label="خانة جديدة"><button type="button" class="mu-btn" data-of-add>＋ أضفها</button></div>`
             : '') +
-          `</div>${ctx.innerCover === false ? `<p class="mu-note">الغلاف الداخلي الذي يصنعه ورّاق متروكٌ لهذا الكتاب (جاء ملفه بصفحات عنوانه)، فلا تظهر الخانات حتى تختار «إضافة الغلاف الداخلي» في خطوة الكتاب.</p>` : ''}<div class="mu-ownpv" aria-label="هكذا تظهر أسفل الغلاف">${own.fields.map((f) => `<div><span>${esc(colon(f.t))}</span><i class="f-${f.f}"></i></div>`).join('')}</div>`
+          `</div>${ctx.innerCover === false ? `<p class="mu-note">الغلاف الداخلي الذي يصنعه المِداد متروكٌ لهذا الكتاب (جاء ملفه بصفحات عنوانه)، فلا تظهر الخانات حتى تختار «إضافة الغلاف الداخلي» في خطوة الكتاب.</p>` : ''}<div class="mu-ownpv" aria-label="هكذا تظهر أسفل الغلاف">${own.fields.map((f) => `<div><span>${esc(colon(f.t))}</span><i class="f-${f.f}"></i></div>`).join('')}</div>`
         : '');
     const ruleName = { lines: 'خطوط', dots: 'منقّطة', grid: 'مربعات', blank: 'فارغة' }[m.mRule];
     const swapTip = m.mPlace === 'page' ? 'انقر صفحةً لتبادل المتن والتعليق جهتيهما' : m.mPlace === 'side' ? 'انقر صفحةً لتبادل المتن والهامش جهتيهما' : '';
@@ -497,7 +497,7 @@ export function createRangePanel(host, o) {
     const det = ctx.detected; // ما عرفه ورّاق
     const kindCard = (v, name, sub, icon) => {
       const on = m.mKind === v || (m.mKind === 'auto' && det === v);
-      return `<button type="button" class="mu-kind" data-kind="${v}" aria-pressed="${on}">${icon}<b>${name}</b><small>${sub}</small>${det === v ? `<em>${m.mKind === 'auto' ? 'عرفه ورّاق' : 'كما عرفه ورّاق'}</em>` : ''}</button>`;
+      return `<button type="button" class="mu-kind" data-kind="${v}" aria-pressed="${on}">${icon}<b>${name}</b><small>${sub}</small>${det === v ? `<em>${m.mKind === 'auto' ? 'عرفه المِداد' : 'كما عرفه المِداد'}</em>` : ''}</button>`;
     };
     const total = poem ? (ol ? ol.verses.length : ctx.totalVerses || 0) : ol ? ol.paras.length : ctx.totalParas || 0;
     const word = poem ? 'بيت' : 'فقرة';
@@ -527,8 +527,8 @@ export function createRangePanel(host, o) {
     }
     host.innerHTML =
       `<div class="mu-kinds" role="group" aria-label="نوع المتن">${kindCard('poem', 'نظم', 'منظومة: أبياتٌ بشطريها', ICON.poem)}${kindCard('prose', 'نثر', 'متنٌ منثور: فقراتٌ وأبواب', ICON.prose)}</div>` +
-      `<p class="mu-note">${poem ? 'المنظومة تُقسم بأبياتها وتُرقّم، وتُخرج من بيتٍ إلى بيت.' : 'المتن المنثور يُقسم بأسطره أو فقراته أو أبوابه، ويُخرج من فقرةٍ إلى فقرة.'}${det && m.mKind !== 'auto' && m.mKind !== det ? ` <button type="button" class="mu-link" data-kind="auto">ارجع إلى ما عرفه ورّاق</button>` : ''}</p>` +
-      `<div class="mu-strip${m.mStrip !== false ? ' on' : ''}">${sw('mStrip', m.mStrip !== false, 'احذف ترقيم الملف', poem ? (ctx.srcNums ? `في الملف أبياتٌ مرقّمة: يُحذف الرقم وما بعده («١-»، «(١)»، «١.») ويُرقّم المتن بأرقام ورّاق، ورقم البيت في المنظومة يبقى رقمه${vnum && lo > 1 ? ` (أوله البيت ${ar(lo)})` : ''}.` : 'إن كانت الأبيات في الملف مرقّمة («١- …» أو في جدولٍ بخانة الرقم): يُحذف الرقم ويُرقّم المتن بأرقام ورّاق.') : 'الأبيات المرقّمة في الملف يُحذف رقمها ويُرقّم بأرقام ورّاق.')}</div>` +
+      `<p class="mu-note">${poem ? 'المنظومة تُقسم بأبياتها وتُرقّم، وتُخرج من بيتٍ إلى بيت.' : 'المتن المنثور يُقسم بأسطره أو فقراته أو أبوابه، ويُخرج من فقرةٍ إلى فقرة.'}${det && m.mKind !== 'auto' && m.mKind !== det ? ` <button type="button" class="mu-link" data-kind="auto">ارجع إلى ما عرفه المِداد</button>` : ''}</p>` +
+      `<div class="mu-strip${m.mStrip !== false ? ' on' : ''}">${sw('mStrip', m.mStrip !== false, 'احذف ترقيم الملف', poem ? (ctx.srcNums ? `في الملف أبياتٌ مرقّمة: يُحذف الرقم وما بعده («١-»، «(١)»، «١.») ويُرقّم المتن بأرقام المِداد، ورقم البيت في المنظومة يبقى رقمه${vnum && lo > 1 ? ` (أوله البيت ${ar(lo)})` : ''}.` : 'إن كانت الأبيات في الملف مرقّمة («١- …» أو في جدولٍ بخانة الرقم): يُحذف الرقم ويُرقّم المتن بأرقام المِداد.') : 'الأبيات المرقّمة في الملف يُحذف رقمها ويُرقّم بأرقام المِداد.')}</div>` +
       `<div class="mu-sub"><i class="mu-d"></i><b>ما يُخرج من المتن</b></div>` +
       `<div class="mu-tiles t3">${tile('rMode', 'all', curMode, poem ? 'المنظومة كلها' : 'المتن كله', total ? N(total, word) : '', '')}${tile('rMode', 'heads', curMode, 'من بابٍ إلى باب', heads.length ? N(heads.length, 'عنوان') : 'لا أبواب فيه', '', !heads.length)}${tile('rMode', modeVerses, curMode, poem ? 'من بيتٍ إلى بيت' : 'من فقرةٍ إلى فقرة', poem ? 'بأرقامها في المنظومة' : 'بترتيبها في المتن', '')}</div>` +
       body;

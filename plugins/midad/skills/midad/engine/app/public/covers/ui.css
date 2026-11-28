@@ -10,8 +10,8 @@
   --muted: var(--l-muted, #6C5949);
   --line: var(--l-line, #E4DCCB);
   --line-2: color-mix(in srgb, var(--line) 80%, var(--ink));
-  --accent: var(--l-btn, #6B1D2F);
-  --accent-2: var(--l-btn-d, #551625);
+  --accent: var(--l-btn, #1D1913);
+  --accent-2: var(--l-btn-d, #0E0C09);
   --accent-soft: var(--l-vellum, #F3EFE6);
   --head: var(--l-rubric, #6B1D2F);
   --mark: var(--l-mark, #6B1D2F);

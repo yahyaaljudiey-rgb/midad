@@ -205,3 +205,4 @@
   .b-dim text{font-size:24px}
 }
 @media (prefers-reduced-motion:reduce){.m-kash span{font-size:1em}.m-line{transform:none}.m-dry{opacity:1}}
+.i-say .i-logo{display:block;width:84px;height:auto;margin-top:22px}

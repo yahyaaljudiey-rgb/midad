@@ -255,7 +255,7 @@
         text: 'نبذة عن الكتاب: يكتب هنا تعريف قصير بالكتاب ومؤلفه وما يمتاز به، ليقرأه من يقلب الكتاب قبل أن يفتحه.',
         box: { x: cx(640), y: Math.round(h * 0.25), w: 640, h: Math.round(h * 0.45) } }));
     }
-    L.push(makeTextLayer({ section: 'cover', name: ROLES.publisher, role: 'publisher', text: 'دار ورّاق', size: 34, minSize: 18, weight: 400, maxLines: 1,
+    L.push(makeTextLayer({ section: 'cover', name: ROLES.publisher, role: 'publisher', text: 'دار المِداد', size: 34, minSize: 18, weight: 400, maxLines: 1,
       box: { x: cx(400), y: h - 130, w: 400, h: 60 } }));
     if (kind === 'front') {
       L.push(makeTextLayer({ section: 'slot', name: ROLES.volume, role: 'volume', text: '1', size: 92, minSize: 30, maxLines: 1,
@@ -280,7 +280,7 @@
       box: { x: 8, y: Math.round(h * 0.08), w: bw, h: Math.round(h * 0.5) } }));
     L.push(makeTextLayer({ section: 'cover', name: ROLES.author, role: 'author', text: 'اسم المؤلف', font: 'Aref Ruqaa', size: 46, minSize: 18, maxLines: 1, orient: 'v',
       box: { x: 8, y: Math.round(h * 0.6), w: bw, h: Math.round(h * 0.22) } }));
-    L.push(makeTextLayer({ section: 'cover', name: ROLES.publisher, role: 'publisher', text: 'ورّاق', size: 26, minSize: 12, weight: 400, maxLines: 2, fit: 'keep',
+    L.push(makeTextLayer({ section: 'cover', name: ROLES.publisher, role: 'publisher', text: 'المِداد', size: 26, minSize: 12, weight: 400, maxLines: 2, fit: 'keep',
       box: { x: 8, y: h - 110, w: bw, h: 70 } }));
     L.push(makeTextLayer({ section: 'slot', name: ROLES.volume, role: 'volume', text: '1', size: 54, minSize: 16, maxLines: 1, fit: 'keep',
       box: { x: 8, y: Math.round(h * 0.84), w: bw, h: 70 }, user: { text: true, font: false, size: false, color: true, move: false, strokes: false, hide: false } }));

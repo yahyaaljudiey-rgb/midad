@@ -93,8 +93,8 @@ function pushMedia(obj, media) {
 }
 
 const README = `كتاب ورق (‎.waraq)
-هذا الملف كتابٌ كما يفهمه برنامج «ورّاق»: نصه بأنواعه (متن، شرح، آيات، أحاديث، أبيات، عناوين، حواشٍ، صور بشروحها)،
-وأسلوبه، وغلافاه، وما عُدّل فيه. يُفتح بنقرتين في ورّاق، ويُخرج منه الكتاب PDF و Word بلا اتصال.
+هذا الملف كتابٌ كما يفهمه برنامج «المِداد»: نصه بأنواعه (متن، شرح، آيات، أحاديث، أبيات، عناوين، حواشٍ، صور بشروحها)،
+وأسلوبه، وغلافاه، وما عُدّل فيه. يُفتح بنقرتين في المِداد، ويُخرج منه الكتاب PDF و Word بلا اتصال.
 الصيغة: ZIP، وفيه manifest.json و style.json و edits.json و volumes/*.json و media/*.
 `;
 
@@ -155,7 +155,7 @@ function normLevels(v) {
 }
 /** ملف كتاب ← { manifest, style, volumes, edits, thumb } */
 export async function unpackBook(bytes) {
-  if (!isBookFile(bytes)) throw new Error('ليس ملف كتاب من ورّاق');
+  if (!isBookFile(bytes)) throw new Error('ليس ملف كتاب من المِداد');
   const ents = zipEntries(bytes);
   const read = async (name) => {
     const e = ents.get(name);
@@ -167,8 +167,8 @@ export async function unpackBook(bytes) {
     return b ? JSON.parse(dec.decode(b)) : null;
   };
   const manifest = await text('manifest.json');
-  if (!manifest || manifest.format !== BOOK_FORMAT) throw new Error('ليس ملف كتاب من ورّاق');
-  if ((manifest.version | 0) > BOOK_VERSION) throw new Error('هذا الكتاب من إصدار أحدث من ورّاق: حدّث البرنامج لتفتحه');
+  if (!manifest || manifest.format !== BOOK_FORMAT) throw new Error('ليس ملف كتاب من المِداد');
+  if ((manifest.version | 0) > BOOK_VERSION) throw new Error('هذا الكتاب من إصدار أحدث من المِداد: حدّث البرنامج لتفتحه');
   const media = new Map();
   for (const name of ents.keys()) if (name.startsWith('media/')) media.set(name.slice(6), await read(name));
   const volumes = {};

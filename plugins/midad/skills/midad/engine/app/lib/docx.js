@@ -1426,7 +1426,7 @@ export function buildDocx({ doc, settings: S, cover, layout, print = null }) {
     `<dc:title>${x(c.title || '')}</dc:title><dc:creator>${x(c.author || '')}</dc:creator><dc:language>ar-SA</dc:language>` +
     `<dcterms:created xsi:type="dcterms:W3CDTF">${now}</dcterms:created><dcterms:modified xsi:type="dcterms:W3CDTF">${now}</dcterms:modified></cp:coreProperties>`;
   const app =
-    `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Properties xmlns="http://schemas.openxmlformats.org/officeDocument/2006/extended-properties"><Application>ورّاق</Application></Properties>`;
+    `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Properties xmlns="http://schemas.openxmlformats.org/officeDocument/2006/extended-properties"><Application>المِداد</Application></Properties>`;
 
   return Buffer.from(
     makeZip(

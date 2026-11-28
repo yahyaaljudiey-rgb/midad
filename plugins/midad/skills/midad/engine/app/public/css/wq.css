@@ -9,10 +9,11 @@ body{margin:0}
 
 /* ألوان الموقع يضبطها المالك من لوحته (مظهر الموقع ← /api/theme.css يعرّف ‎--l-*‎)، وما بعد الفاصلة هو المظهر الأصلي.
    ‎--p-*‎: ألوان الورق (لا تتغير في السِّراج). والألوان العاملة (‎--paper‎، ‎--ink‎…) تتبعها نهاراً وتتبدل ليلاً. */
-.wq{--p-paper:var(--l-paper,#FBF8F1);--p-vellum:var(--l-vellum,#F3EFE6);--p-sheet:var(--l-sheet,#FFFDF8);--p-ink:var(--l-ink,#2A1D14);
-  --p-rubric:var(--l-rubric,#6B1D2F);--p-rubric-d:var(--l-rubric-d,#551625);--p-gold:var(--l-gold,#C5A059);--p-gold-d:var(--l-gold-d,#8A6727);
-  --p-line:var(--l-line,#E4DCCB);--p-muted:var(--l-muted,#6C5949);--p-btn:var(--l-btn,#6B1D2F);--p-btn-d:var(--l-btn-d,#551625);--p-on:var(--l-on,#fff);
-  --p-mark:var(--l-mark,#6B1D2F);--p-dot:var(--l-dot,#C5A059);
+/* هوية المِداد: الحبر (#1D1913) للأزرار والشعار، ومداد العفص (#7A5A1E) لونُ العلامة (العناوين والروابط والمختار)، والذهب (#C9A253) للنقطة والخطوط */
+.wq{--p-paper:var(--l-paper,#FBF8F1);--p-vellum:var(--l-vellum,#F3EFE6);--p-sheet:var(--l-sheet,#FFFDF8);--p-ink:var(--l-ink,#1F1A13);
+  --p-rubric:var(--l-rubric,#7A5A1E);--p-rubric-d:var(--l-rubric-d,#5E4415);--p-gold:var(--l-gold,#C9A253);--p-gold-d:var(--l-gold-d,#8A6727);
+  --p-line:var(--l-line,#E4DCCB);--p-muted:var(--l-muted,#6C5949);--p-btn:var(--l-btn,#1D1913);--p-btn-d:var(--l-btn-d,#0E0C09);--p-on:var(--l-on,#fff);
+  --p-mark:var(--l-mark,#1D1913);--p-dot:var(--l-dot,#C9A253);
   --paper:var(--p-paper);--vellum:var(--p-vellum);--sheet:var(--p-sheet);--ink:var(--p-ink);--rubric:var(--p-rubric);--rubric-d:var(--p-rubric-d);--gold:var(--p-gold);--gold-d:var(--p-gold-d);--line:var(--p-line);--muted:var(--p-muted);
   --btn:var(--p-btn);--btn-d:var(--p-btn-d);--on-rubric:var(--p-on);--mark:var(--p-mark);--dot:var(--p-dot);
   --band:var(--p-btn);--band-ink:var(--p-paper);--band-soft:color-mix(in srgb,var(--p-paper) 82%,var(--p-btn));--ok:#3f6b3a;--err:#9b2a2a;
@@ -182,4 +183,4 @@ body{margin:0}
 @media print{.top,.margin,.toast{display:none !important}}
 @media (max-width:640px){.by{margin-bottom:48px}}
 /* شعار «ورّاق» المكتوب (img/waraq-word.png): قناعٌ بلون ما حوله، فيتبع ألوان الواجهة نهاراً وليلاً */
-.wq-word{display:inline-block;height:1.15em;aspect-ratio:214/164;vertical-align:-0.33em;background:currentColor;-webkit-mask:url(/img/waraq-word.png) center/contain no-repeat;mask:url(/img/waraq-word.png) center/contain no-repeat}
+.wq-word{display:inline-block;height:1.15em;aspect-ratio:249/158;vertical-align:-0.33em;background:currentColor;-webkit-mask:url(/img/waraq-word.png) center/contain no-repeat;mask:url(/img/waraq-word.png) center/contain no-repeat}

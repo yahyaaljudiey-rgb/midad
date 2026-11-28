@@ -88,7 +88,7 @@ function setBench(info) {
     el.querySelector('b').textContent = b.title;
   }
   titlebar();
-  document.title = b && b.title ? `${b.title} — ورّاق` : 'ورّاق';
+  document.title = b && b.title ? `${b.title} — المِداد` : 'المِداد';
   // شريط المهام: التقدّم، والأيقونة بمرحلة الإخراج، ثم التمام
   if (desk && desk.progress) desk.progress(b && b.running ? { pct: b.pct || 0, title: b.title, phase: b.phase || 1 } : justDone ? { done: true, title: b.title } : null);
   notifyKhizana();

@@ -1,6 +1,6 @@
 /* لوحات «المتون» (المنضدة والمحرِّر): هوية ورّاق — كاغدٌ ومداد وحُمرة وذهب، والنقطة المعيَّنة، والزوايا حادّة.
    أولها «اللوح»: صفحتا الكتاب مفتوحتين، تُرسمان بما اختير؛ وما بعده هادئ: مجموعاتٌ تُطوى، ورسومٌ صغيرة بخط القلم. */
-.mu-panel { --mu-ink: var(--ink, #2A1D14); --mu-red: var(--rubric, #6B1D2F); --mu-gold: var(--gold, #C5A059); --mu-line: var(--line, #E4DCCB);
+.mu-panel { --mu-ink: var(--ink, #2A1D14); --mu-red: var(--rubric, #7A5A1E); --mu-gold: var(--gold, #C5A059); --mu-line: var(--line, #E4DCCB);
   --mu-paper: var(--sheet, #FFFDF8); --mu-vel: var(--vellum, #F3EFE6); --mu-mut: var(--muted, #6C5949);
   font: 13px/1.6 var(--ui, Tajawal, sans-serif); color: var(--mu-ink); display: grid; gap: 4px; min-width: 0; }
 .mu-panel * { box-sizing: border-box; }
@@ -202,32 +202,32 @@
 .paper-seg > button > i.py { background: #F3E7C4; }
 .paper-seg > button > b { font-size: 12.5px; }
 .paper-seg > button > small { font-size: 11px; color: color-mix(in srgb, var(--ink, #2A1D14) 60%, transparent); }
-.paper-seg > button[aria-pressed="true"] { border-color: var(--rubric, #6B1D2F); box-shadow: inset 0 -2px 0 var(--rubric, #6B1D2F); }
+.paper-seg > button[aria-pressed="true"] { border-color: var(--rubric, #7A5A1E); box-shadow: inset 0 -2px 0 var(--rubric, #7A5A1E); }
 .paper-seg > button:focus-visible { outline: 2px solid var(--gold, #C5A059); outline-offset: 2px; }
 /* الهامش الخارجي: صفحةٌ صغيرة فيها منطقة النص (والواسع: طرفها الخارجي أوسع) */
 .paper-seg > button > i.om-pg { position: relative; background: #fff; }
 .om-pg > s { position: absolute; top: 4px; bottom: 4px; left: 4px; right: 4px; background: repeating-linear-gradient(to bottom, color-mix(in srgb, var(--ink, #2A1D14) 45%, transparent) 0 1px, transparent 1px 3px); text-decoration: none; }
 .om-pg.wide > s { left: 9px; right: 3px; }
-.om-pg.wide::before { content: ''; position: absolute; left: 2px; top: 6px; width: 5px; height: 6px; border: 1px solid color-mix(in srgb, var(--rubric, #6B1D2F) 70%, transparent); }
+.om-pg.wide::before { content: ''; position: absolute; left: 2px; top: 6px; width: 5px; height: 6px; border: 1px solid color-mix(in srgb, var(--rubric, #7A5A1E) 70%, transparent); }
 .om-odd { display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; font-size: 12.5px; }
 .om-odd[hidden] { display: none; }
 .om-odd .om-l { color: color-mix(in srgb, var(--ink, #2A1D14) 70%, transparent); }
 .om-odd > button { padding: 4px 10px; border: 1px solid var(--line, #E4DCCB); background: transparent; color: var(--ink, #2A1D14); cursor: pointer; font: inherit; }
 .om-odd > button > small { font-size: 11px; color: color-mix(in srgb, var(--ink, #2A1D14) 60%, transparent); }
-.om-odd > button[aria-pressed="true"] { border-color: var(--rubric, #6B1D2F); box-shadow: inset 0 -2px 0 var(--rubric, #6B1D2F); }
+.om-odd > button[aria-pressed="true"] { border-color: var(--rubric, #7A5A1E); box-shadow: inset 0 -2px 0 var(--rubric, #7A5A1E); }
 .om-odd > button:focus-visible { outline: 2px solid var(--gold, #C5A059); outline-offset: 2px; }
 .asis { display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; margin: 10px 0 12px; border: 1px solid var(--line, #E4DCCB); cursor: pointer; position: relative; }
 .asis > input { position: absolute; opacity: 0; pointer-events: none; }
 .asis > i { flex: none; width: 32px; height: 18px; margin-top: 2px; border: 1px solid color-mix(in srgb, var(--ink, #2A1D14) 30%, transparent); position: relative; transition: background-color .2s; }
 .asis > i::after { content: ''; position: absolute; top: 3px; inset-inline-start: 3px; width: 10px; height: 10px; background: color-mix(in srgb, var(--ink, #2A1D14) 45%, transparent); transform: rotate(45deg); transition: inset-inline-start .2s; }
-.asis > input:checked + i { background: var(--rubric, #6B1D2F); border-color: var(--rubric, #6B1D2F); }
+.asis > input:checked + i { background: var(--rubric, #7A5A1E); border-color: var(--rubric, #7A5A1E); }
 .asis > input:checked + i::after { inset-inline-start: 18px; background: #fff; }
 .asis > input:focus-visible + i { outline: 2px solid var(--gold, #C5A059); outline-offset: 2px; }
-.asis:has(input:checked) { border-color: color-mix(in srgb, var(--rubric, #6B1D2F) 45%, var(--line, #E4DCCB)); box-shadow: inset 3px 0 0 var(--rubric, #6B1D2F); }
+.asis:has(input:checked) { border-color: color-mix(in srgb, var(--rubric, #7A5A1E) 45%, var(--line, #E4DCCB)); box-shadow: inset 3px 0 0 var(--rubric, #7A5A1E); }
 .asis > span { display: grid; gap: 2px; line-height: 1.5; }
 .asis b { font-size: 13px; }
 .asis small { font-size: 11.5px; color: color-mix(in srgb, var(--ink, #2A1D14) 62%, transparent); }
-.word-sum li.mu-read { color: var(--rubric, #6B1D2F); }
+.word-sum li.mu-read { color: var(--rubric, #7A5A1E); }
 
 /* خلفيات الصفحات (التنضيد): أربع خانات بصورها المصغّرة، وصورة واحدة لها كلها */
 .bgs-row { display: flex; align-items: center; gap: 10px 14px; margin: 8px 0 6px; flex-wrap: wrap; }
@@ -237,9 +237,9 @@
 .bg-slot.on > .bg-th { border-style: solid; box-shadow: 1px 1px 0 color-mix(in srgb, var(--ink, #2A1D14) 12%, transparent); }
 .bg-slot > b { font-size: 12.5px; }
 .bg-slot > small { font-size: 11px; color: color-mix(in srgb, var(--ink, #2A1D14) 60%, transparent); }
-.bg-slot.on { border-color: var(--rubric, #6B1D2F); box-shadow: inset 0 -2px 0 var(--rubric, #6B1D2F); }
+.bg-slot.on { border-color: var(--rubric, #7A5A1E); box-shadow: inset 0 -2px 0 var(--rubric, #7A5A1E); }
 .bg-slot.inh > .bg-th { opacity: .45; border-style: dotted; }
-.bg-x { position: absolute; top: -7px; inset-inline-start: -7px; width: 17px; height: 17px; border-radius: 50%; background: var(--rubric, #6B1D2F); color: #fff; font-size: 10px; line-height: 17px; text-align: center; }
+.bg-x { position: absolute; top: -7px; inset-inline-start: -7px; width: 17px; height: 17px; border-radius: 50%; background: var(--rubric, #7A5A1E); color: #fff; font-size: 10px; line-height: 17px; text-align: center; }
 .bg-x[hidden] { display: none; }
 .bg-acts { display: inline-flex; gap: 6px; }
 .bg-hint { flex-basis: 100%; margin: 0; font-size: 11.5px; }

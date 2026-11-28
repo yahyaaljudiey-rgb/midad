@@ -424,7 +424,7 @@ export function createTranscriber(o) {
       host = S.src && S.src.kind === 'web' ? new URL(S.src.url).hostname : S.src ? 'ملف' : '';
     } catch {}
     return [
-      'تقرير التفريغ — ورّاق',
+      'تقرير التفريغ — المِداد',
       `الوقت: ${new Date().toISOString()}`,
       `الخدمة: ${(T.ses && T.ses.label) || '—'} · الحال: ${T.state}${T.err ? ' · ' + T.err : ''}`,
       `الدرس: ${host || '—'} · يعمل: ${st.has && !st.paused ? 'نعم' : 'لا'} · الوقت ${Math.round(st.t || 0)} ث · مكتوم: ${st.muted ? 'نعم' : 'لا'}`,
@@ -640,7 +640,7 @@ export function createTranscriber(o) {
     el.hidden = !empty;
     if (!empty) return;
     el.innerHTML = !can
-      ? '<b>التفريغ المباشر في البرنامج وحده</b><span>في برنامج ورّاق على الحاسوب يُكتب كلام الدرس وهو يُقال.</span>'
+      ? '<b>التفريغ المباشر في البرنامج وحده</b><span>في برنامج المِداد على الحاسوب يُكتب كلام الدرس وهو يُقال.</span>'
       : !(S.st && S.st.has)
         ? '<b>شغّل الدرس يُكتب كلامه هنا</b><span>من يوتيوب أو تيليجرام أو أي رابط، أو مقطعٍ من جهازك. يُسمع صوت المقطع نفسه، لا المايكروفون.</span>'
         : T.state === 'error'

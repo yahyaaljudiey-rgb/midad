@@ -93,7 +93,7 @@ const gzCache = new Map();
 function cardPage() {
   return fs
     .readFileSync(path.join(ROOT, 'public/studio/index.html'), 'utf8')
-    .replace('<title>استوديو الأساليب — ورّاق</title>', '<title>اصنع بطاقتك — ورّاق</title>')
+    .replace('<title>استوديو الأساليب — المِداد</title>', '<title>اصنع بطاقتك — المِداد</title>')
     .replace('<body>', '<body data-page="card">')
     .replace('<h1 id="listTitle">استوديو الأساليب</h1>', '<h1 id="listTitle">اصنع بطاقتك</h1>');
 }
@@ -490,7 +490,7 @@ server.on('error', (e) => {
 server.on('listening', () => {
   const url = `http://localhost:${PORT}`;
   process.emit('warraq:listening', PORT); // لبرنامج سطح المكتب: المنفذ الفعلي
-  console.log(`\n  Al-Warraq is running at: ${url}\n  ورّاق يعمل الآن على: ${url}\n  (Close this window or press Ctrl+C to stop)\n`);
+  console.log(`\n  Midad is running at: ${url}\n  المِداد يعمل الآن على: ${url}\n  (Close this window or press Ctrl+C to stop)\n`);
   if (process.env.WARRAQ_OPEN === '1') {
     const cmd = process.platform === 'win32' ? `start "" "${url}"` : process.platform === 'darwin' ? `open "${url}"` : `xdg-open "${url}"`;
     exec(cmd, () => {});

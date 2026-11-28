@@ -66,7 +66,7 @@ const CARD = {
 };
 
 const CSS = `
-.kg { --kg-rubric: var(--rubric, #6B1D2F); --kg-gold: var(--gold, #C5A059); --kg-ink: var(--ink, #1d1712); --kg-line: var(--line, #E4DCCB);
+.kg { --kg-rubric: var(--rubric, #7A5A1E); --kg-gold: var(--gold, #C5A059); --kg-ink: var(--ink, #1d1712); --kg-line: var(--line, #E4DCCB);
   --kg-sheet: var(--sheet, #fffdf8); --kg-muted: var(--muted, #6C5949);
   position: fixed; inset: 0; z-index: 900; display: grid; place-items: center; overflow: auto; padding: 32px 24px;
   background: radial-gradient(120% 80% at 50% 0%, color-mix(in srgb, var(--sheet, #fffdf8) 70%, var(--paper, #f6f1e7)), var(--paper, #f6f1e7) 72%);
@@ -116,8 +116,8 @@ const CSS = `
 /* زرّ النوع: في المنضدة والمحرِّر */
 .kg-pill { display: inline-flex; align-items: center; gap: 7px; padding: 4px 12px 4px 6px; border-radius: 999px; border: 1px solid var(--line, #E4DCCB);
   background: var(--sheet, #fffdf8); color: var(--ink, #1d1712); font: 700 13px/1.6 var(--ui, sans-serif); cursor: pointer; transition: border-color .15s, color .15s; }
-.kg-pill:hover { border-color: var(--gold, #C5A059); color: var(--rubric, #6B1D2F); }
-.kg-pill .kg-ico { width: 30px; height: 21px; --kg-rubric: var(--rubric, #6B1D2F); --kg-gold: var(--gold, #C5A059); --kg-ink: var(--ink, #1d1712); --kg-line: var(--line, #E4DCCB); --kg-sheet: var(--sheet, #fffdf8); }
+.kg-pill:hover { border-color: var(--gold, #C5A059); color: var(--rubric, #7A5A1E); }
+.kg-pill .kg-ico { width: 30px; height: 21px; --kg-rubric: var(--rubric, #7A5A1E); --kg-gold: var(--gold, #C5A059); --kg-ink: var(--ink, #1d1712); --kg-line: var(--line, #E4DCCB); --kg-sheet: var(--sheet, #fffdf8); }
 .kg-pill small { font-weight: 400; color: var(--muted, #6C5949); font-size: 11.5px; }
 `;
 function injectCss() {
@@ -128,7 +128,7 @@ function injectCss() {
   document.head.appendChild(st);
 }
 
-const MARK = `<svg class="kg-mark" viewBox="0 0 40 72" aria-hidden="true"><path d="M27.4 5.4 36 0v52.5c0 7.6-2 13.6-5.4 19-1.6-5.8-3.2-11.6-3.2-19z" fill="currentColor"/><g class="lgd"><path d="M12 0l7.07 7.07L12 14.14 4.93 7.07z"/><path d="M12 14.14l7.07 7.07L12 28.28l-7.07-7.07z"/><path d="M12 28.28l7.07 7.07L12 42.42l-7.07-7.07z"/><path d="M12 42.42l7.07 7.07L12 56.56l-7.07-7.07z"/><path d="M12 56.56l7.07 7.07L12 70.7l-7.07-7.07z"/></g></svg>`;
+const MARK = `<svg class="kg-mark" viewBox="-193.60000000000002 -10 687.6 878" aria-hidden="true"><path d="M483 53Q488 24 472.0 12.0Q456 0 423 0Q419 0 417.5 0.0Q416 0 412 0Q385 0 368 5Q350 7 337 21Q330 28 323.0 39.0Q316 50 309 65L275 141Q246 150 216.0 158.0Q186 166 158 176Q119 189 91.0 204.5Q63 220 41 253Q24 293 12.0 344.0Q0 395 0 451Q1 507 7.5 557.0Q14 607 25 654Q36 700 45.5 748.5Q55 797 62 848Q63 858 72.5 858.0Q82 858 85 850Q94 819 98.0 787.5Q102 756 102 722Q102 705 101.0 687.5Q100 670 98 654L58 401Q57 398 57 395Q57 393 57.0 391.5Q57 390 57 389Q57 374 66 365Q92 342 127.5 327.0Q163 312 203 304Q269 290 327.5 259.5Q386 229 424 187Q447 161 460.5 127.5Q474 94 483 53Z" fill="currentColor"/><g class="lgd"><path d="M-92.7 98.8L-19.9 171.6L-92.7 244.4L-165.5 171.6Z"/></g></svg>`;
 
 let openGateEl = null;
 export const gateOpen = () => !!openGateEl;

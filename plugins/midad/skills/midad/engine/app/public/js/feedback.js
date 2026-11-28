@@ -11,7 +11,7 @@
   const css = document.createElement('style');
   css.id = 'fb-style';
   css.textContent = `
-.fb-open, .fb-dialog, .fb-toast { --fb-rubric: var(--l-btn, #6B1D2F); --fb-rubric-d: var(--l-btn-d, #551625); --fb-head: var(--l-rubric, #6B1D2F); --fb-on: var(--l-on, #fff); --fb-gold: var(--l-gold, #C5A059); --fb-paper: var(--l-paper, #FBF8F1); --fb-ink: var(--l-ink, #2A1D14); --fb-line: var(--l-line, #E4DCCB); --fb-muted: var(--l-muted, #6C5949); --fb-field: var(--l-sheet, #FFFDF8);
+.fb-open, .fb-dialog, .fb-toast { --fb-rubric: var(--l-btn, #1D1913); --fb-rubric-d: var(--l-btn-d, #0E0C09); --fb-head: var(--l-rubric, #6B1D2F); --fb-on: var(--l-on, #fff); --fb-gold: var(--l-gold, #C5A059); --fb-paper: var(--l-paper, #FBF8F1); --fb-ink: var(--l-ink, #2A1D14); --fb-line: var(--l-line, #E4DCCB); --fb-muted: var(--l-muted, #6C5949); --fb-field: var(--l-sheet, #FFFDF8);
   font-family: 'Tajawal', 'Noto Naskh Arabic', 'Segoe UI', Tahoma, sans-serif; font-size: 16px; line-height: 1.7; direction: rtl; box-sizing: border-box; }
 .night .fb-open, .night .fb-dialog { --fb-rubric: #E2C27A; --fb-rubric-d: #F0D79C; --fb-head: #E2C27A; --fb-on: #0F1A2B; --fb-gold: #D6B36A; --fb-paper: #16243B; --fb-ink: #EDE3CB; --fb-line: #2A3B57; --fb-muted: #A9B4C6; --fb-field: #0F1A2B; }
 .fb-dialog *, .fb-dialog *::before { box-sizing: border-box; }

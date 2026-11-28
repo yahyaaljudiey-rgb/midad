@@ -11,7 +11,7 @@
       "name": "midad",
       "source": "./plugins/midad",
       "description": "المِداد: إخراج كتب التراث العربي والإسلامي PDF وWord بأساليب دور النشر وأغلفتها، بمحرّك ورّاق — Typeset Arabic heritage books into print-ready PDF and Word",
-      "version": "1.0.60"
+      "version": "1.0.62"
     }
   ]
 }

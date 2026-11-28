@@ -6,7 +6,7 @@ body.lsn-dragging { cursor: col-resize; user-select: none; }
 body.lsn-dragging .doors iframe, body.lsn-dragging .lsn webview, body.lsn-dragging .lsn iframe { pointer-events: none; }
 
 .lsn {
-  --bg: var(--paper, #FBF8F1); --tx: var(--ink, #2A1D14); --tx2: var(--muted, #6C5949); --head: var(--rubric, #6B1D2F);
+  --bg: var(--paper, #FBF8F1); --tx: var(--ink, #2A1D14); --tx2: var(--muted, #6C5949); --head: var(--rubric, #7A5A1E);
   --gd: var(--gold-d, #8A6727); --hair: var(--line, #E4DCCB); --hair2: color-mix(in srgb, var(--gold, #C5A059) 50%, var(--line, #E4DCCB));
   --deep: var(--sheet, #FFFDF8); --well: var(--vellum, #F3EFE6); --acc: var(--btn, #6B1D2F); --accL: var(--btn-d, #551625); --on: var(--on-rubric, #fff);
   --hover: color-mix(in srgb, var(--gold, #C5A059) 12%, transparent); --shade: rgba(42, 29, 20, .16);

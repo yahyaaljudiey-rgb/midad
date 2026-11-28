@@ -163,7 +163,7 @@
     notifyParent();
     $('#customizeView').classList.add('hidden');
     $('#galleryView').classList.remove('hidden');
-    document.title = 'تصاميم الأغلفة — ورّاق';
+    document.title = 'تصاميم الأغلفة — المِداد';
     $('.g-head h1').textContent = KIND_TITLES[KIND];
     updateArrows();
   }

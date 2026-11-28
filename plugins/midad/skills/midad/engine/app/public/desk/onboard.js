@@ -65,7 +65,7 @@ const CSS2 = `
 .ob-mode b { font: 700 16px var(--display); color: var(--rubric); }
 .ob-mode small { font-size: 12px; color: var(--muted); line-height: 1.55; }
 `;
-const MARK = '<svg viewBox="0 0 40 72" aria-hidden="true"><path d="M27.4 5.4 36 0v52.5c0 7.6-2 13.6-5.4 19-1.6-5.8-3.2-11.6-3.2-19z" fill="currentColor"/><g class="lgd"><path d="M12 0l7.07 7.07L12 14.14 4.93 7.07z"/><path d="M12 14.14l7.07 7.07L12 28.28l-7.07-7.07z"/><path d="M12 28.28l7.07 7.07L12 42.42l-7.07-7.07z"/><path d="M12 42.42l7.07 7.07L12 56.56l-7.07-7.07z"/><path d="M12 56.56l7.07 7.07L12 70.7l-7.07-7.07z"/></g></svg>';
+const MARK = '<svg viewBox="-193.60000000000002 -10 687.6 878" aria-hidden="true"><path d="M483 53Q488 24 472.0 12.0Q456 0 423 0Q419 0 417.5 0.0Q416 0 412 0Q385 0 368 5Q350 7 337 21Q330 28 323.0 39.0Q316 50 309 65L275 141Q246 150 216.0 158.0Q186 166 158 176Q119 189 91.0 204.5Q63 220 41 253Q24 293 12.0 344.0Q0 395 0 451Q1 507 7.5 557.0Q14 607 25 654Q36 700 45.5 748.5Q55 797 62 848Q63 858 72.5 858.0Q82 858 85 850Q94 819 98.0 787.5Q102 756 102 722Q102 705 101.0 687.5Q100 670 98 654L58 401Q57 398 57 395Q57 393 57.0 391.5Q57 390 57 389Q57 374 66 365Q92 342 127.5 327.0Q163 312 203 304Q269 290 327.5 259.5Q386 229 424 187Q447 161 460.5 127.5Q474 94 483 53Z" fill="currentColor"/><g class="lgd"><path d="M-92.7 98.8L-19.9 171.6L-92.7 244.4L-165.5 171.6Z"/></g></svg>';
 
 /** رفٌّ مصغّر لكل ترتيب: كعوب على لوح، والمجموعات بينها قائم خشبي وفوق كل منها بطاقة نحاسية */
 function shelfArt(kind) {
@@ -111,12 +111,12 @@ export async function onboard(shell, { force = false } = {}) {
   ov.className = 'ob';
   ov.setAttribute('role', 'dialog');
   ov.setAttribute('aria-modal', 'true');
-  ov.setAttribute('aria-label', 'أهلاً بك في ورّاق');
+  ov.setAttribute('aria-label', 'أهلاً بك في المِداد');
   document.body.appendChild(ov);
 
   let step = 0;
   return new Promise((resolve) => {
-    const OPEN = '<svg viewBox="0 0 40 72" aria-hidden="true"><path class="alif" d="M27.4 5.4 36 0v52.5c0 7.6-2 13.6-5.4 19-1.6-5.8-3.2-11.6-3.2-19z" fill="currentColor"/><g class="lgd"><path d="M12 0l7.07 7.07L12 14.14 4.93 7.07z"/><path d="M12 14.14l7.07 7.07L12 28.28l-7.07-7.07z"/><path d="M12 28.28l7.07 7.07L12 42.42l-7.07-7.07z"/><path d="M12 42.42l7.07 7.07L12 56.56l-7.07-7.07z"/><path d="M12 56.56l7.07 7.07L12 70.7l-7.07-7.07z"/></g></svg>';
+    const OPEN = '<svg viewBox="-193.60000000000002 -10 687.6 878" aria-hidden="true"><path class="alif" d="M483 53Q488 24 472.0 12.0Q456 0 423 0Q419 0 417.5 0.0Q416 0 412 0Q385 0 368 5Q350 7 337 21Q330 28 323.0 39.0Q316 50 309 65L275 141Q246 150 216.0 158.0Q186 166 158 176Q119 189 91.0 204.5Q63 220 41 253Q24 293 12.0 344.0Q0 395 0 451Q1 507 7.5 557.0Q14 607 25 654Q36 700 45.5 748.5Q55 797 62 848Q63 858 72.5 858.0Q82 858 85 850Q94 819 98.0 787.5Q102 756 102 722Q102 705 101.0 687.5Q100 670 98 654L58 401Q57 398 57 395Q57 393 57.0 391.5Q57 390 57 389Q57 374 66 365Q92 342 127.5 327.0Q163 312 203 304Q269 290 327.5 259.5Q386 229 424 187Q447 161 460.5 127.5Q474 94 483 53Z" fill="currentColor"/><g class="lgd"><path d="M-92.7 98.8L-19.9 171.6L-92.7 244.4L-165.5 171.6Z"/></g></svg>';
     let night = (() => {
       try {
         return localStorage.getItem(NIGHT) === '1';
@@ -132,7 +132,7 @@ export async function onboard(shell, { force = false } = {}) {
       ['custom', 'مجموعاتي', 'تسمّي مجموعاتك وتضع فيها ما تشاء من الكتب'],
     ];
     const steps = [
-      () => `<div class="ob-open">${OPEN}</div><div class="ob-name"><span class="wq-word" role="img" aria-label="ورّاق"></span></div><p class="ob-tag">إحياء التراث بإخراجٍ يليق به</p>`,
+      () => `<div class="ob-open">${OPEN}</div><div class="ob-name"><span class="wq-word" role="img" aria-label="المِداد"></span></div><p class="ob-tag">إحياء التراث بإخراجٍ يليق به</p>`,
       () => `<h2>اختر مظهرك</h2>
         <div class="ob-looks three" role="radiogroup" aria-label="المظهر">
           <button type="button" class="ob-look" role="radio" data-theme="annabi" aria-checked="${!night && theme === 'annabi'}"><i style="background:linear-gradient(90deg,#FBF8F1 55%,#6B1D2F 55% 82%,#C5A059 82%)"></i>العنّابي والذهب</button>
@@ -149,11 +149,11 @@ export async function onboard(shell, { force = false } = {}) {
       () => `<h2>أين تُحفظ كتبك؟</h2>
         <div class="ob-path"><code id="obDir">${esc(outDir)}</code><button type="button" class="btn" id="obChange">تغيير…</button></div>
         <label class="ob-chk"><input type="checkbox" checked disabled><span>خط «أضواء السلف» مثبَّت مع البرنامج، فيفتح Word كتبك بخطها</span></label>
-        <p class="ob-note"><b>ورّاق</b> مبذولٌ لكل أحد بلا حقوق محفوظة. ولا يحلّ استعماله فيما حرّم الله، ولا في نسخ إخراج دار نشرٍ أو غلافها نسخاً مطابقاً بغير إذنها.</p>
+        <p class="ob-note"><b>المِداد</b> مبذولٌ لكل أحد بلا حقوق محفوظة. ولا يحلّ استعماله فيما حرّم الله، ولا في نسخ إخراج دار نشرٍ أو غلافها نسخاً مطابقاً بغير إذنها.</p>
         <label class="ob-chk"><input type="checkbox" id="obAccept" ${accepted ? 'checked' : ''}><span>قرأتُ التنبيه وقبلته</span></label>`,
       () => `<h2>جرّب الآن</h2>
         <div class="ob-try"><b>الأربعون النووية</b><small>من مكتبة «تراث» · يحتاج اتصالاً بالإنترنت</small></div>
-        <button type="button" class="btn pri wide" data-act="try">أخرِجها بأسلوب «ورّاق»</button>
+        <button type="button" class="btn pri wide" data-act="try">أخرِجها بأسلوب «المِداد»</button>
         <div class="ob-drop" id="obDrop">أو اسحب كتاب «وَرَق» أو ملف Word أو PDF من جهازك إلى هنا</div>`,
     ];
     function paint() {

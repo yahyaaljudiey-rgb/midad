@@ -146,7 +146,7 @@ const STEPS = [
       <div class="mk-cards">${STYLES.map((st) => `<button type="button" class="mk-card" data-base="${esc(st.id)}" aria-pressed="${W.from === st.id}" title="${esc(st.desc || st.name)}"><span class="art"><canvas width="300" height="300"></canvas></span><b>${esc(st.name)}</b>${st.mine ? '<small>من صنعي</small>' : ''}</button>`).join('')}
         <button type="button" class="mk-card add" data-import title="ضع بطاقة أسلوب (صورتها PNG أو ملفها): تُركَّب ثم تعدّلها هنا"><span class="art"><svg viewBox="0 0 24 24" width="54" height="54" aria-hidden="true"><path d="M10 3a2 2 0 0 1 4 0v2h4a1 1 0 0 1 1 1v4h-2a2 2 0 0 0 0 4h2v4a1 1 0 0 1-1 1h-4v-2a2 2 0 0 0-4 0v2H6a1 1 0 0 1-1-1v-4H3a2 2 0 0 1 0-4h2V6a1 1 0 0 1 1-1h4z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg></span><b>ركّب بطاقة أسلوب</b></button></div>
       ${W.extras || W.fonts.length || W.print ? '<p class="mk-note">لهذا الأسلوب إضافات من بطاقته (صور أو تنسيق أو طباعة أو خطوط): تبقى معه كما هي، وما تختاره هنا يُضاف فوقها. ولتعديلها نفسها افتح المحرر الكامل.</p>' : ''}
-      ${W.baseExtras ? `<p class="mk-note">هذا الأسلوب يحمل إضافات خاصة به (زخارف أو صور أو تنسيق من بطاقته): ${ADMIN ? 'تُنسخ إلى أسلوبك الجديد.' : 'تبقى معه ما دام أسلوبه الأصلي في ورّاق، وما تختاره هنا يُضاف فوقها.'}</p>` : ''}`,
+      ${W.baseExtras ? `<p class="mk-note">هذا الأسلوب يحمل إضافات خاصة به (زخارف أو صور أو تنسيق من بطاقته): ${ADMIN ? 'تُنسخ إلى أسلوبك الجديد.' : 'تبقى معه ما دام أسلوبه الأصلي في المِداد، وما تختاره هنا يُضاف فوقها.'}</p>` : ''}`,
   },
   {
     key: 'colors',
@@ -211,7 +211,7 @@ const STEPS = [
           <li><span>خط النص</span><b>${esc((FONTS[W.settings.fonts.body] && FONTS[W.settings.fonts.body].label) || W.settings.fonts.body)}</b></li>
           <li><span>حجم النص</span><b>${ar(W.settings.sizes.body)} نقطة</b></li></ul></div>
       <div class="mk-save-row"><button class="btn primary big" type="button" data-save>${W.id ? 'حفظ التعديل' : 'حفظ الأسلوب'}</button><button class="btn big" type="button" data-export>⬇ تنزيل بطاقته</button></div>
-      <p class="mk-note">الأسلوب من صنعك إعدادات فقط (لا كود فيه)، فهو آمن في أي نسخة من ورّاق. ${ADMIN || DESK ? '' : 'ولصاحب الموقع أن يركّب بطاقتك في «أساليب دار النشر» فيراها الجميع.'}</p>`;
+      <p class="mk-note">الأسلوب من صنعك إعدادات فقط (لا كود فيه)، فهو آمن في أي نسخة من المِداد. ${ADMIN || DESK ? '' : 'ولصاحب الموقع أن يركّب بطاقتك في «أساليب دار النشر» فيراها الجميع.'}</p>`;
     },
   },
 ];

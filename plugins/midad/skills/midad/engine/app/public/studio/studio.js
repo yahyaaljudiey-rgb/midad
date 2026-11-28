@@ -182,7 +182,7 @@ const fitsTab = (s, tab) => (tab === 'research' ? styleFits(s, 'research') : sty
 
 function showList() {
   showView('list');
-  document.title = CARD ? 'اصنع بطاقتك — ورّاق' : ADMIN ? 'استوديو الأساليب — أساليب دور النشر' : 'استوديو الأساليب — أساليبي';
+  document.title = CARD ? 'اصنع بطاقتك — المِداد' : ADMIN ? 'استوديو الأساليب — أساليب دور النشر' : 'استوديو الأساليب — أساليبي';
   $('#listTitle').textContent = CARD ? 'اصنع بطاقتك' : 'استوديو الأساليب';
   $('#listSub').textContent = ADMIN
     ? 'أساليب دور النشر التي يختار منها المستخدمون: عدّل الموجود، أو أضف جديداً، أو ركّب بطاقة أسلوب جاهزة'
@@ -330,7 +330,7 @@ async function installCardData(card) {
 }
 function showNotes(name, notes) {
   if (!(notes || []).length) return;
-  $('#notesOut').value = `ملاحظات موقع ورّاق على بطاقة «${name}»:\n` + notes.map((n) => '- ' + n).join('\n');
+  $('#notesOut').value = `ملاحظات موقع المِداد على بطاقة «${name}»:\n` + notes.map((n) => '- ' + n).join('\n');
   $('#notesDlg').showModal();
 }
 
@@ -1131,7 +1131,7 @@ function mutunLookHtml(base, title) {
     <details class="fk"><summary>أرقام الأبيات والتقسيم</summary>
       <div class="rowf"><span class="lbl">رقم البيت في المنظومة</span>${optSeg(base + '.mNum', MU_NUM, 'اختياره')}</div>
       <div class="rowf"><span class="lbl">العدّ المتسلسل</span>${optSeg(base + '.mSeq', MU_NUM, 'اختياره')}</div>
-      <div class="rowf"><span class="lbl">ترقيم الملف</span>${optSeg(base + '.mStrip', [[true, 'يُحذف ويرقّم ورّاق'], [false, 'يبقى كما هو']], 'اختياره')}</div>
+      <div class="rowf"><span class="lbl">ترقيم الملف</span>${optSeg(base + '.mStrip', [[true, 'يُحذف ويرقّم المِداد'], [false, 'يبقى كما هو']], 'اختياره')}</div>
       <div class="rowf"><span class="lbl">التقسيم</span>${optSeg(base + '.mDivide', [['auto', 'تلقائي'], ['heads', 'بالأبواب'], ['verses', 'بالأبيات'], ['lines', 'بالأسطر'], ['paras', 'بالفقرات']], 'اختياره')}</div>
       <div class="rowf"><span class="lbl">بالأبواب: يبدأ الجزء عند</span>${optSeg(base + '.mHead', [[1, 'كل باب'], [2, 'كل باب وفصل'], [4, 'كل عنوان']], 'اختياره')}</div>
       <div class="grid3">${optNum(base + '.mCount', 'العدد في كل جزء', 1, ...L.mCount, 'اختياره')}${optNum(base + '.mSeqFrom', 'يبدأ العدّ من', 1, ...L.mSeqFrom, 'اختياره')}</div>
@@ -1308,7 +1308,7 @@ function renderForm() {
         <label class="field"><span>نظام العناوين</span>${sel('headScheme', [['pro', 'التقسيم العلمي: الباب والفصل والمبحث والمطلب والفرع'], ['style', 'عناوين الأسلوب: كما صمّمها هذا الأسلوب']])}</label>
       </div>`, false) +
     sec(`إضافات البطاقة <small class="muted">— صور وتنسيقات خاصة بهذا الأسلوب</small>${anyX ? ' <span class="chip ok">مفعّلة</span>' : ''}`, `
-      <p class="muted small">ما لا تغطيه إعدادات ورّاق يوضع هنا، ويُحفظ داخل بطاقة الأسلوب ويعمل في PDF والمعاينة. (ملف Word لا يتأثر بالإضافات.)</p>
+      <p class="muted small">ما لا تغطيه إعدادات المِداد يوضع هنا، ويُحفظ داخل بطاقة الأسلوب ويعمل في PDF والمعاينة. (ملف Word لا يتأثر بالإضافات.)</p>
       <div class="ximgs">${imgs.map(([n, v]) => `<figure class="ximg"><img src="${v}" alt=""><figcaption><code>${esc(n)}</code><button type="button" class="ibtn danger" data-ximg-del="${esc(n)}" title="حذف">${ic('trash')}</button></figcaption></figure>`).join('')}
         <label class="ximg add">${ic('upload')}<span>إضافة صورة</span><input type="file" id="ximgFile" accept="image/png,image/jpeg,image/webp,image/svg+xml" multiple hidden></label></div>
       <div class="grid2">${Object.entries(S.slots).map(([k, label]) => `<label class="field"><span>${label}</span><select class="inp" data-slot="${k}"><option value="">— بلا —</option>${imgs.map(([n]) => `<option value="${esc(n)}" ${x.slots[k] === n ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select></label>`).join('')}
@@ -1335,7 +1335,7 @@ function renderForm() {
       ${ADMIN ? '' : '<p class="muted small">البرنامج (الكود) الذي يغيّر آلية التنضيد لا يعمل في أساليبك الخاصة؛ يعمل حين تُركَّب البطاقة في «أساليب دور النشر».</p>'}
       <details class="adv" ${hasCode ? 'open' : ''} id="codeSec" ${ADMIN ? '' : 'hidden'}><summary>برنامج الأسلوب (كود) <small class="muted">— لتغيير آلية التنضيد نفسها</small></summary>
         <div class="ed-body">
-          <p class="muted small">كود JavaScript يعمل داخل مستند التنضيد قبل أن يبدأ، ويسجّل دواله في <code>W</code>: <code>W.on('page', fn)</code> عند إنشاء كل صفحة · <code>W.on('pageDone', fn)</code> بعد ترقيمها · <code>W.set('used', fn)</code> و<code>W.set('place', fn)</code> لاستبدال منطق القياس والتوزيع. المرجع: <code>docs/style-card-spec.md</code>. الكود معزول: لا يتصل بالشبكة ولا يصل إلى ورّاق.</p>
+          <p class="muted small">كود JavaScript يعمل داخل مستند التنضيد قبل أن يبدأ، ويسجّل دواله في <code>W</code>: <code>W.on('page', fn)</code> عند إنشاء كل صفحة · <code>W.on('pageDone', fn)</code> بعد ترقيمها · <code>W.set('used', fn)</code> و<code>W.set('place', fn)</code> لاستبدال منطق القياس والتوزيع. المرجع: <code>docs/style-card-spec.md</code>. الكود معزول: لا يتصل بالشبكة ولا يصل إلى المِداد.</p>
           <label class="sw"><span>تشغيل البرنامج</span><input type="checkbox" id="scriptOn" ${x.scriptOn === false ? '' : 'checked'}></label>
           <textarea class="inp code" id="scriptInp" rows="${hasCode ? 14 : 4}" dir="ltr" spellcheck="false" placeholder="W.on('pageDone', (page, info) => { /* … */ });">${esc(x.script || '')}</textarea>
           <p class="script-state" id="scriptState" hidden></p>

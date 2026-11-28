@@ -55,7 +55,7 @@ function band(id) {
 /* ---------------------------------------------------------------- القائمة */
 async function load() {
   if (!M) {
-    $('#list').innerHTML = `<div class="tz-empty"><b>المودات في البرنامج وحده</b><span>في برنامج ورّاق على الحاسوب تُضاف المودات وتُطفأ من هنا.</span></div>`;
+    $('#list').innerHTML = `<div class="tz-empty"><b>المودات في البرنامج وحده</b><span>في برنامج المِداد على الحاسوب تُضاف المودات وتُطفأ من هنا.</span></div>`;
     for (const b of document.querySelectorAll('.tz-tools button, #safeSw')) b.disabled = true;
     return;
   }

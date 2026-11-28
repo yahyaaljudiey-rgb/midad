@@ -180,7 +180,7 @@ export function mountPrintEditor(host, o) {
     // عند المستخدم: صور المكتبة للعرض فقط (يرفعها صاحب الموقع)
     if (o.manageLibrary === false) {
       return `<div class="pe-lib">${lib.map((b) => `<figure class="pe-bsm" data-id="${b.id}"><div class="pe-bsm-v"><img data-mask="${b.id}" alt="${esc(b.name)}"></div><figcaption><small>${esc(b.name)}</small></figcaption></figure>`).join('')}</div>
-      <p class="muted small">${lib.length ? 'صور البسملة في ورّاق: تختار بينها في صفحة الإخراج، وتُلوَّن بلون البسملة.' : 'لا صور بسملة في ورّاق: تُكتب نصاً بخط الرقعة.'}</p>`;
+      <p class="muted small">${lib.length ? 'صور البسملة في المِداد: تختار بينها في صفحة الإخراج، وتُلوَّن بلون البسملة.' : 'لا صور بسملة في المِداد: تُكتب نصاً بخط الرقعة.'}</p>`;
     }
     return `<div class="pe-lib">${lib
       .map(

@@ -763,7 +763,7 @@ function applyMutunRead(parsed) {
   if (mr.intros) bits.push(`«${esc(mr.settings.mIntro || 'قال…')}» قبل المتن (${N(mr.intros, 'موضع')}) — صار «قبل المتن» في التنضيد`);
   if (mr.labels) bits.push(`عنوان التعليق «${esc(mr.settings.mLabel || state.mutun.mLabel)}» بعد ${N(mr.labels, 'جزء')} — والأجزاء كما في الملف`);
   if (mr.heads) bits.push(`اسم الكتاب أعلى الصفحات رُفع من النص`);
-  if (mr.nums) bits.push(`أرقام الأبيات كما كانت في الملف: رقم البيت ${mr.settings.mNum === 'mid' ? 'بين الشطرين' : 'بجانب البيت'}${mr.settings.mSeq === 'side' ? '، ومعه العدّ المتسلسل' : ''} — بأرقام ورّاق`);
+  if (mr.nums) bits.push(`أرقام الأبيات كما كانت في الملف: رقم البيت ${mr.settings.mNum === 'mid' ? 'بين الشطرين' : 'بجانب البيت'}${mr.settings.mSeq === 'side' ? '، ومعه العدّ المتسلسل' : ''} — بأرقام المِداد`);
   if (state.book.mrhead) bits.push(`«${esc(state.book.mrhead)}» أعلى كل صفحة: اسم الكتاب، رُفع من النص`);
   const ul = $('#wordSummary');
   if (ul && bits.length) ul.insertAdjacentHTML('beforeend', bits.map((b) => `<li class="mu-read">${b}</li>`).join(''));
@@ -897,7 +897,7 @@ function clearBench() {
 }
 const BOOK_HINT = $('#myHint').textContent;
 const RESEARCH_HINT =
-  'يُقرأ البحث على جهازك ولا يُرفع، ويفهم ورّاق بنيته: صفحة العنوان (الجامعة والكلية والقسم والعنوان والباحث والمشرف والعام)، والملخص والكلمات المفتاحية والملخص الإنجليزي، والمقدمة والتمهيد، والأبواب والفصول والمباحث والمطالب والفروع، والخاتمة، والمصادر والمراجع، والحواشي. ثم يُنضَّد تنضيد الأبحاث: A4 بخط Traditional Arabic، أسود خالص بلا زخرفة، والحواشي ١٢، والمراجع بمسافة معلّقة، والنص الإنجليزي بـTimes New Roman، وفهرس الموضوعات. وبحثٌ في ملفين يصير مجلدين.';
+  'يُقرأ البحث على جهازك ولا يُرفع، ويفهم المِداد بنيته: صفحة العنوان (الجامعة والكلية والقسم والعنوان والباحث والمشرف والعام)، والملخص والكلمات المفتاحية والملخص الإنجليزي، والمقدمة والتمهيد، والأبواب والفصول والمباحث والمطالب والفروع، والخاتمة، والمصادر والمراجع، والحواشي. ثم يُنضَّد تنضيد الأبحاث: A4 بخط Traditional Arabic، أسود خالص بلا زخرفة، والحواشي ١٢، والمراجع بمسافة معلّقة، والنص الإنجليزي بـTimes New Roman، وفهرس الموضوعات. وبحثٌ في ملفين يصير مجلدين.';
 function renderSources() {
   const on = SOURCES.sources;
   const many = on.length > 1;
@@ -929,7 +929,7 @@ function renderSources() {
     const has = !!state.book;
     be.querySelector(':scope > h2').textContent = researchMode ? (has ? 'ضع بحثاً آخر' : 'ضع بحثك على المِنضدة') : has ? 'ضع ملفاً آخر' : workKind === 'mutun' ? 'ضع المتن على المِنضدة' : 'المِنضدة فارغة';
     be.querySelector(':scope > p').textContent = researchMode
-      ? 'ملف Word أو PDF: يفهم ورّاق صفحة عنوانه وملخصه ومباحثه ومطالبه وحواشيه ومراجعه، وينضّده تنضيد الأبحاث.' + (has ? ' ويحلّ محلّ ما على المنضدة.' : '')
+      ? 'ملف Word أو PDF: يفهم المِداد صفحة عنوانه وملخصه ومباحثه ومطالبه وحواشيه ومراجعه، وينضّده تنضيد الأبحاث.' + (has ? ' ويحلّ محلّ ما على المنضدة.' : '')
       : workKind === 'mutun'
         ? (has ? 'يحلّ الملف محلّ المتن الذي على المنضدة.' : 'ابحث عن المتن في «تراث» أو في مصادرك من خانة البحث، أو ضع ملفه (Word أو PDF) هنا: يُفهم منه عنوانه وأبوابه، ونظمه أو نثره، وموضع التعليق إن كان مهيّأً له.')
         : has ? 'يحلّ الملف محلّ الكتاب الذي على المنضدة. ولإضافته مجلداً إلى الكتاب اختر «إضافة كتاب» في المجلدات.' : 'ابحث عن كتابٍ في «تراث» من خانة البحث، أو ضع ملف Word أو PDF هنا.';
@@ -1785,7 +1785,7 @@ function renderWordBox() {
   const count = (n, word) => (n ? N(n, word) : '');
   bits.push([count(st.headings, 'عنوان'), count(st.notes, 'حاشية'), count(st.verses, 'بيت'), count(w.images, 'صورة'), count(w.tables, 'جدول')].filter(Boolean).join('، '));
   if (w.hasToc) bits.push(w.toc === 'file' ? `فهرس الملف نفسه: ${N(w.tocMatched, 'عنوان')}${w.tocMatched < w.tocEntries ? ` (من ${ar(w.tocEntries)}، والباقي لم يوجد في النص)` : ''} — وحُذف الفهرس القديم من النص` : `حُذف الفهرس القديم من النص (${N(w.tocEntries, 'عنوان')})، ويُبنى فهرس جديد`);
-  else bits.push('لا فهرس قديماً في الملف: يبنيه ورّاق من العناوين');
+  else bits.push('لا فهرس قديماً في الملف: يبنيه المِداد من العناوين');
   if (w.tocsRemoved > 1) bits.push(`وحُذفت معه ${w.tocsRemoved - 1 === 1 ? 'فهرس آخر' : ar(w.tocsRemoved - 1) + ' فهارس أخرى'} (أرقام صفحاتها لم تعد صحيحة)`);
   if (w.covers) bits.push(!w.options.keepCover ? `في الملف ${N(w.covers, 'غلاف')} (صورة تملأ الصفحة) لم ${w.covers === 2 ? 'يُؤخذا' : w.covers > 1 ? 'تُؤخذ' : 'يُؤخذ'}` : w.cover ? 'غلاف الملف: أول صفحة' + (w.covers > 1 ? `، و${w.covers > 2 ? N(w.covers - 1, 'غلاف') + ' أخرى' : 'غلاف آخر'} في موضعه من الكتاب` : '') : `${N(w.covers, 'غلاف')} في موضعه من الكتاب`);
   if (w.titlePages) bits.push(w.options.keepCover ? `${w.titlePages === 1 ? 'صفحة عنوان' : w.titlePages === 2 ? 'صفحتا عنوان' : ar(w.titlePages) + ' صفحات عنوان'} بصورها (عنوان الكتاب، شعار الدار): كل صفحة كما هي في الملف` : `${w.titlePages === 1 ? 'صفحة عنوان' : ar(w.titlePages) + ' صفحات عنوان'} بصورها لم تُؤخذ`);
@@ -1812,7 +1812,7 @@ function renderWordBox() {
   $('#wordBusy').hidden = true;
 }
 const WORD_MATN = {
-  auto: 'يتعرّف ورّاق وحده',
+  auto: 'يتعرّف المِداد وحده',
   none: 'لا متن مفصولاً عن شرحه',
   sep: 'الخط «---»: ما قبله متن وما بعده شرح',
   toggle: 'الخط «---» يتناوب: متن، ثم شرح، ثم متن…',
@@ -1821,7 +1821,7 @@ const WORD_MATN = {
 };
 const WORD_MATN_SHORT = { none: 'لا متن مفصولاً', sep: 'خط «---»', toggle: 'خط يتناوب', label: '«المتن: / الشرح:»', box: 'المتن في إطار' };
 const WORD_EMBED = {
-  auto: 'يتعرّف ورّاق وحده',
+  auto: 'يتعرّف المِداد وحده',
   none: 'لا متن داخل الشرح',
   bold: 'ما كُتب بالخط العريض',
   color: 'ما كُتب بلون مختلف',
@@ -1882,7 +1882,7 @@ $('#wordAsIs').addEventListener('change', (e) => {
     $('#wordCover').checked = true;
     reimportWord();
   }
-  toast(e.target.checked ? 'الكتاب كما هو في الملف: غيّر ما شئت من الإعدادات وحده' : 'عاد الكتاب إلى أسلوب ورّاق');
+  toast(e.target.checked ? 'الكتاب كما هو في الملف: غيّر ما شئت من الإعدادات وحده' : 'عاد الكتاب إلى أسلوب المِداد');
 });
 // لون الورق
 $('#paperSeg').addEventListener('click', (e) => {
@@ -2216,10 +2216,10 @@ function renderSettingsUI() {
   const ownFonts = Object.entries(FONTS).filter(([k, f]) => k !== NAMES_FONT && (!f.system || f.pinned));
   const sysFonts = Object.entries(FONTS).filter(([, f]) => f.system && !f.pinned);
   // وإن لم يكن: يُذكر في مكانه، ويُبيَّن كيف يُضاف (خطٌّ تجاري لا يُوزَّع مع البرنامج)
-  const lotusHint = DESK && !Object.values(FONTS).some((f) => f.pinned) ? `<option disabled title="خط «اللوتس» (Lotus Linotype) تجاري من Linotype لا يُوزَّع مع ورّاق. ثبّته على جهازك، أو أضف ملفاته من الإعدادات ← الخطوط، فيظهر هنا">اللوتس — ثبّته على جهازك ليظهر هنا</option>` : '';
+  const lotusHint = DESK && !Object.values(FONTS).some((f) => f.pinned) ? `<option disabled title="خط «اللوتس» (Lotus Linotype) تجاري من Linotype لا يُوزَّع مع المِداد. ثبّته على جهازك، أو أضف ملفاته من الإعدادات ← الخطوط، فيظهر هنا">اللوتس — ثبّته على جهازك ليظهر هنا</option>` : '';
   // البرنامج: خطوط الجهاز بعد خطوط ورّاق، العربية منها أولاً
   $('#bookFont').innerHTML = sysFonts.length
-    ? `<optgroup label="خطوط ورّاق">${ownFonts.slice(0, 1).map(fontOpt).join('')}${lotusHint}${ownFonts.slice(1).map(fontOpt).join('')}</optgroup>` +
+    ? `<optgroup label="خطوط المِداد">${ownFonts.slice(0, 1).map(fontOpt).join('')}${lotusHint}${ownFonts.slice(1).map(fontOpt).join('')}</optgroup>` +
       [['خطوط جهازك العربية', (f) => f.arabic], ['خطوط جهازك الأخرى', (f) => !f.arabic]]
         .map(([g, ok]) => (sysFonts.some(([, f]) => ok(f)) ? `<optgroup label="${g}">${sysFonts.filter(([, f]) => ok(f)).map(fontOpt).join('')}</optgroup>` : ''))
         .join('')
@@ -2231,7 +2231,7 @@ function renderSettingsUI() {
   const fontList = (cur) => {
     const opt = ([k, f]) => `<option value="${esc(k)}" ${k === cur ? 'selected' : ''}>${esc(f.label)}</option>`;
     const list = sysFonts.length
-      ? `<optgroup label="خطوط ورّاق">${roleOwn.map(opt).join('')}</optgroup>` + [['خطوط جهازك العربية', (f) => f.arabic], ['خطوط جهازك الأخرى', (f) => !f.arabic]].map(([g, ok]) => (sysFonts.some(([, f]) => ok(f)) ? `<optgroup label="${g}">${sysFonts.filter(([, f]) => ok(f)).map(opt).join('')}</optgroup>` : '')).join('')
+      ? `<optgroup label="خطوط المِداد">${roleOwn.map(opt).join('')}</optgroup>` + [['خطوط جهازك العربية', (f) => f.arabic], ['خطوط جهازك الأخرى', (f) => !f.arabic]].map(([g, ok]) => (sysFonts.some(([, f]) => ok(f)) ? `<optgroup label="${g}">${sysFonts.filter(([, f]) => ok(f)).map(opt).join('')}</optgroup>` : '')).join('')
       : roleOwn.map(opt).join('');
     return (cur && !FONTS[cur] ? `<option value="${esc(cur)}" selected>${esc(cur)}</option>` : '') + list;
   };
@@ -3418,9 +3418,9 @@ function addLink(dl, files, kind, label, name) {
             if (!w) return null;
             if (DESK && w.path) return { label: w.part ? 'المجلدات المُخرجة بصيغة «وَرَق»' : 'الكتاب بصيغة «وَرَق»', sub: 'افتحه في المحرِّر: يُحرَّر ويُخرج منه', run: () => shellOf() && (w.part ? shellOf().openInEditor(w.path) : shellOf().go('muharrir')) };
             w.url = w.url || URL.createObjectURL(w.blob);
-            return { label: 'الكتاب بصيغة «وَرَق»', sub: 'ملفٌ واحد يُحرَّر في ورّاق ويُخرج منه', href: w.url, download: w.name };
+            return { label: 'الكتاب بصيغة «وَرَق»', sub: 'ملفٌ واحد يُحرَّر في المِداد ويُخرج منه', href: w.url, download: w.name };
           },
-          fallbackColor: getComputedStyle(document.documentElement).getPropertyValue('--p-rubric').trim() || '#6B1D2F',
+          fallbackColor: getComputedStyle(document.documentElement).getPropertyValue('--p-rubric').trim() || '#7A5A1E',
         });
       } catch (err) {
         toast('تعذّر فتح المعاينة: ' + err.message);
@@ -3479,7 +3479,7 @@ $('#zipBtn').addEventListener('click', async () => {
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
-  a.download = (state.cover.title || state.book.name || 'ورّاق') + '.zip';
+  a.download = (state.cover.title || state.book.name || 'المداد') + '.zip';
   document.body.appendChild(a);
   a.click();
   a.remove();
@@ -3592,7 +3592,7 @@ function addWaraqButton(dl, vol) {
   b.type = 'button';
   b.className = 'waraq';
   b.innerHTML = '<i class="wq-fi" aria-hidden="true"></i>وَرَق';
-  b.title = DESK ? 'احفظ هذا المجلد بصيغة «وَرَق» في مجلد الكتاب (يُحرَّر في المحرِّر ويُخرج منه)' : 'نزّل هذا المجلد بصيغة «وَرَق» (‎.waraq‎): يُفتح في برنامج ورّاق فيُحرَّر ويُخرج منه';
+  b.title = DESK ? 'احفظ هذا المجلد بصيغة «وَرَق» في مجلد الكتاب (يُحرَّر في المحرِّر ويُخرج منه)' : 'نزّل هذا المجلد بصيغة «وَرَق» (‎.waraq‎): يُفتح في برنامج المِداد فيُحرَّر ويُخرج منه';
   b.addEventListener('click', async () => {
     if (b.disabled) return;
     b.disabled = true;
@@ -3630,7 +3630,7 @@ function addWaraqLink(dl, w) {
     w.url = w.url || URL.createObjectURL(w.blob);
     a.href = w.url;
     a.download = w.name;
-    a.title = 'تنزيل الكتاب بصيغة «وَرَق» (‎.waraq‎): يُفتح في برنامج ورّاق فيُحرَّر ويُخرج منه بلا اتصال';
+    a.title = 'تنزيل الكتاب بصيغة «وَرَق» (‎.waraq‎): يُفتح في برنامج المِداد فيُحرَّر ويُخرج منه بلا اتصال';
   }
   dl.appendChild(a);
 }
@@ -4562,7 +4562,7 @@ function getProject() {
 
 /** إعادة مشروع إلى المنضدة: الكتاب من مصدره (أو ملفاته من الجهاز)، ثم كل ما اختير له */
 async function restoreProject(p) {
-  if (!p || p.format !== PROJECT_FORMAT || !p.source) throw new Error('ليس ملف مشروع من ورّاق');
+  if (!p || p.format !== PROJECT_FORMAT || !p.source) throw new Error('ليس ملف مشروع من المِداد');
   if (state.running) throw new Error('أوقف العملية الجارية أولاً');
   // كتابٌ له ملف (‎.waraq): يُفتح منه، فلا يُجلب من مصدره
   if (p.bookFile && DESK) {
@@ -4765,7 +4765,7 @@ async function deskFinished(ok) {
       // الخزانة: ما أُخرج أول مرة يوضع في الخزانة المفتوحة (وإعادة الإخراج تُبقيه حيث كان)، ثم يُسأل: أين تضعه؟
       const info = DESK.info ? await DESK.info().catch(() => null) : null;
       const prefs = (info && info.prefs) || {};
-      const cabs = Array.isArray(prefs.cabinets) && prefs.cabinets.length ? prefs.cabinets : [{ id: 'main', name: 'خزانة ورّاق' }];
+      const cabs = Array.isArray(prefs.cabinets) && prefs.cabinets.length ? prefs.cabinets : [{ id: 'main', name: 'خزانة المِداد' }];
       if (saved && saved.id && !cabs.some((c) => c.id === saved.cabinet)) {
         saved.cabinet = (cabs.find((c) => c.id === prefs.cabinet) || cabs[0]).id;
         if (DESK.libraryUpdate) await DESK.libraryUpdate(saved.id, { cabinet: saved.cabinet }).catch(() => {});
@@ -4813,7 +4813,7 @@ async function subjectOf(project) {
 function placeBox(book, prefs) {
   const box = $('#doneBox');
   if (!box || !DESK.libraryUpdate) return;
-  let cabs = Array.isArray(prefs.cabinets) && prefs.cabinets.length ? prefs.cabinets.slice() : [{ id: 'main', name: 'خزانة ورّاق' }];
+  let cabs = Array.isArray(prefs.cabinets) && prefs.cabinets.length ? prefs.cabinets.slice() : [{ id: 'main', name: 'خزانة المِداد' }];
   let groups = Array.isArray(prefs.groups) ? prefs.groups.slice() : [];
   const custom = prefs.shelfMode === 'custom';
   const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);

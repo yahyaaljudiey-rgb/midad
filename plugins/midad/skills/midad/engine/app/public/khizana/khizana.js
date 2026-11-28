@@ -175,7 +175,7 @@ const norm = (s) => String(s || '').replace(/[ً-ٰٟـ]/g, '').replace(/[أإآ
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 
 const MODES = { none: 'بلا تقسيم', subject: 'بالموضوع', custom: 'مجموعاتي' };
-const cabinets = () => (Array.isArray(prefs.cabinets) && prefs.cabinets.length ? prefs.cabinets : [{ id: 'main', name: 'خزانة ورّاق' }]);
+const cabinets = () => (Array.isArray(prefs.cabinets) && prefs.cabinets.length ? prefs.cabinets : [{ id: 'main', name: 'خزانة المِداد' }]);
 const curCab = () => {
   const list = cabinets();
   return list.find((c) => c.id === prefs.cabinet) || list[0];

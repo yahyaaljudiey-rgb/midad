@@ -64,7 +64,7 @@
     for (const a of $$('a[href="/"]')) {
       a.setAttribute('href', '/app/');
       if (a.title === 'الصفحة الرئيسية') a.title = 'واجهة الإخراج';
-      if (a.getAttribute('aria-label') === 'ورّاق: الصفحة الرئيسية') a.setAttribute('aria-label', 'ورّاق: واجهة الإخراج');
+      if (a.getAttribute('aria-label') === 'المِداد: الصفحة الرئيسية') a.setAttribute('aria-label', 'المِداد: واجهة الإخراج');
       if (a.textContent.trim() === 'الرئيسية') a.textContent = 'صفحة الإخراج';
     }
 

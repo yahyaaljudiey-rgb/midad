@@ -145,7 +145,7 @@ export async function drawStyleCard(canvas, style) {
     g.textAlign = 'right';
     g.fillText(tail, right - w - gap, 862);
     g.textAlign = 'center';
-  } else g.fillText('ورّاق ' + tail, cx, 862);
+  } else g.fillText('المِداد ' + tail, cx, 862);
   g.restore();
 }
 

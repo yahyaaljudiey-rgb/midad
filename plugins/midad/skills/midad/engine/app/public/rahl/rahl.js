@@ -201,7 +201,7 @@ function note(msg, isErr = false) {
 /** كتاب «وَرَق»: يُنضَّد PDF (أو يُؤخذ ما أُخرج منه) ثم يوضع على الرَّحل — في البرنامج */
 function addWaraq(file) {
   const path = file.__path || (DESK && DESK.pathOf ? (() => { try { return DESK.pathOf(file); } catch { return ''; } })() : '');
-  if (!DESK || !shell || !shell.waraqOnRahl || !path) return note('ملف «وَرَق» يوضع على الرَّحل في برنامج ورّاق: افتحه فيه (أو أخرجه PDF ثم ضعه هنا).', true);
+  if (!DESK || !shell || !shell.waraqOnRahl || !path) return note('ملف «وَرَق» يوضع على الرَّحل في برنامج المِداد: افتحه فيه (أو أخرجه PDF ثم ضعه هنا).', true);
   note('');
   return shell.waraqOnRahl(path);
 }

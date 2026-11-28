@@ -482,7 +482,7 @@ export async function notebookPdf(nb) {
     obj(outlineN, `<< /Type /Outlines /First ${tops[0].n} 0 R /Last ${tops[tops.length - 1].n} 0 R /Count ${marks.length} >>`);
   }
   const infoN = n++;
-  obj(infoN, `<< /Title ${pdfString(nb.title || 'دفتري')} /Producer (Alwarraq) /Creator (Alwarraq) >>`);
+  obj(infoN, `<< /Title ${pdfString(nb.title || 'دفتري')} /Producer (Midad) /Creator (Midad) >>`);
   obj(1, `<< /Type /Catalog /Pages 2 0 R${outlineN ? ` /Outlines ${outlineN} 0 R /PageMode /UseOutlines` : ''} >>`);
   obj(2, `<< /Type /Pages /Kids [${pagesObjs.map((x) => x + ' 0 R').join(' ')}] /Count ${pagesObjs.length} >>`);
   const xref = len;

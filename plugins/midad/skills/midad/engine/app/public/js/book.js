@@ -78,7 +78,7 @@ function palette(cloth) {
   };
 }
 
-const LOGO = '<svg viewBox="0 0 40 72" aria-hidden="true"><path d="M27.4 5.4 36 0v52.5c0 7.6-2 13.6-5.4 19-1.6-5.8-3.2-11.6-3.2-19z"/><path d="M12 0l7.07 7.07L12 14.14 4.93 7.07zM12 14.14l7.07 7.07L12 28.28l-7.07-7.07zM12 28.28l7.07 7.07L12 42.42l-7.07-7.07zM12 42.42l7.07 7.07L12 56.56l-7.07-7.07zM12 56.56l7.07 7.07L12 70.7l-7.07-7.07z"/></svg>';
+const LOGO = '<svg viewBox="-193.60000000000002 -10 687.6 878" aria-hidden="true"><path d="M483 53Q488 24 472.0 12.0Q456 0 423 0Q419 0 417.5 0.0Q416 0 412 0Q385 0 368 5Q350 7 337 21Q330 28 323.0 39.0Q316 50 309 65L275 141Q246 150 216.0 158.0Q186 166 158 176Q119 189 91.0 204.5Q63 220 41 253Q24 293 12.0 344.0Q0 395 0 451Q1 507 7.5 557.0Q14 607 25 654Q36 700 45.5 748.5Q55 797 62 848Q63 858 72.5 858.0Q82 858 85 850Q94 819 98.0 787.5Q102 756 102 722Q102 705 101.0 687.5Q100 670 98 654L58 401Q57 398 57 395Q57 393 57.0 391.5Q57 390 57 389Q57 374 66 365Q92 342 127.5 327.0Q163 312 203 304Q269 290 327.5 259.5Q386 229 424 187Q447 161 460.5 127.5Q474 94 483 53Z"/><path d="M-92.7 98.8L-19.9 171.6L-92.7 244.4L-165.5 171.6Z"/></svg>';
 const ICON = {
   toc: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M20 6H9M20 12H9M20 18H9"/><path d="M5 5.2l1 1-1 1-1-1zM5 11.2l1 1-1 1-1-1zM5 17.2l1 1-1 1-1-1z" fill="currentColor"/></svg>',
   zoom: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21M10.5 7.5v6M7.5 10.5h6"/></svg>',
@@ -242,7 +242,7 @@ export async function openBook(o) {
     wq = typeof o.waraq === 'function' ? o.waraq() : o.waraq || wq;
     const it = $('[data-act="dlwaraq"]');
     it.hidden = !wq;
-    if (wq) it.querySelector('span').innerHTML = `${esc(wq.label || 'الكتاب بصيغة «وَرَق»')} <small>${esc(wq.sub || 'يُحرَّر في ورّاق ويُخرج منه')}</small>`;
+    if (wq) it.querySelector('span').innerHTML = `${esc(wq.label || 'الكتاب بصيغة «وَرَق»')} <small>${esc(wq.sub || 'يُحرَّر في المِداد ويُخرج منه')}</small>`;
   }
   paintWaraq();
   async function runWaraq() {

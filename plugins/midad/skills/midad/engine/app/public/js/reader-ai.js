@@ -98,7 +98,7 @@ export function createReaderAI(c) {
     try {
       d = await r.json();
     } catch {}
-    if (!r.ok) throw Object.assign(new Error(r.status === 404 && !d.reason ? 'المساعد في برنامج ورّاق لصاحبه' : d.error || 'HTTP ' + r.status), { reason: d.reason || (r.status === 404 ? 'owner' : ''), trail: d.trail || [] });
+    if (!r.ok) throw Object.assign(new Error(r.status === 404 && !d.reason ? 'المساعد في برنامج المِداد لصاحبه' : d.error || 'HTTP ' + r.status), { reason: d.reason || (r.status === 404 ? 'owner' : ''), trail: d.trail || [] });
     return d;
   }
   async function loadCfg(force) {

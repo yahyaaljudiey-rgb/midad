@@ -4,8 +4,8 @@
 @font-face{font-family:"Tajawal";font-weight:700;font-style:normal;font-display:swap;src:url("/fonts/Tajawal-Bold.woff") format("woff")}
 :root {
   /* هوية «ورّاق»: الألوان من مظهر الموقع (/api/theme.css يعرّف ‎--l-*‎)، وما بعد الفاصلة المظهر الأصلي */
-  --primary: var(--l-btn, #6B1D2F);       /* الأزرار وما يُختار */
-  --primary-d: var(--l-btn-d, #551625);
+  --primary: var(--l-btn, #1D1913);       /* الأزرار وما يُختار */
+  --primary-d: var(--l-btn-d, #0E0C09);
   --head: var(--l-rubric, #6B1D2F);       /* العناوين */
   --mark: var(--l-mark, #6B1D2F);         /* الشعار */
   --dot: var(--l-dot, #C5A059);
