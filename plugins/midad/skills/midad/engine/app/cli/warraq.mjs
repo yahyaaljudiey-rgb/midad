@@ -23,6 +23,8 @@
 //                        وتتناسب معه مقاسات الخط والهوامش (وما ذُكر بـ--set يتقدّم)
 //   --ignore-breaks      ملف Word/PDF: تجاهل فواصل الصفحات التي فيه
 //   --indexes <أنواع>    الفهارس الفنية في آخر الكتاب: quran,hadith,poetry أو all
+//   --lawh               لمسات لَوح: ورقةٌ مرفوعة بظلّين، وعناوين شريطية، ومجسّمات، ولونٌ وعلامة لكل باب
+//                        (--set lawhIdentity=false: بلا هوية الأبواب)
 //   --compact            أقل الصفحات: لا يبدأ بابٌ ولا قسمٌ صفحةً جديدة، ولا فواصل الملف (للكتيّبات والطباعة بالصفحة)
 //   --word <k=v,…>       خيارات قراءة ملف Word: toc=file (فهرس الملف بدل فهرس ورّاق)، matn=sep|label|box|none…
 //   --cover [تصميم]      ومعه غلافٌ خارجي بعرض كعبٍ من عدد صفحاته (والأصل تصميمٌ يناسب الأسلوب)
@@ -444,6 +446,8 @@ async function render(base) {
     Object.assign(raw, { headScheme: 'style', chapterNewPage: false, sharhEnd: 'ornament' });
     opt['ignore-breaks'] = true;
   }
+  // --lawh: «لمسات لَوح» فوق الأسلوب (ورقةٌ مرفوعة، وعناوين شريطية، ومجسّمات، وهويةٌ لكل باب)
+  if (opt.lawh) raw.lawh = true;
   if (opt.indexes) {
     const ks = String(opt.indexes) === 'all' ? ['quran', 'hadith', 'poetry'] : String(opt.indexes).split(',').map((x) => x.trim());
     const bad = ks.filter((k) => !['quran', 'hadith', 'poetry'].includes(k));
@@ -529,6 +533,7 @@ async function render(base) {
       overflow: q.overflow.map((p) => ({ page: p.i, px: p.over })),
       emptyPages: q.empty.map((p) => p.i),
       shortPages: q.runts.map((p) => ({ page: p.i, text: p.text })),
+      stretchedLines: q.stretched.map((p) => ({ page: p.i, text: p.stretch })),
     },
     // للمراجعة لا للرفض: صفحاتٌ ثلثها ممتلئ قبل صفحةٍ جديدة
     sparsePages: q.sparse.map((p) => ({ page: p.i, fill: p.fill })),
@@ -558,6 +563,7 @@ async function render(base) {
     ...report.issues.overflow.map((x) => `فيضٌ في ص${x.page} (+${x.px}px)`),
     ...report.issues.emptyPages.map((x) => `صفحة متنٍ فارغة: ص${x}`),
     ...report.issues.shortPages.map((x) => `صفحةٌ لسطرٍ قصير: ص${x.page} «${x.text}»`),
+    ...report.issues.stretchedLines.map((x) => `سطرٌ ممدود في ذيل ص${x.page}: «${x.text}»`),
     ...(report.warnings || []).map((w) => `تحذير المحرك: ${w}`),
   ];
   if (bad.length) say('  يُراجع:\n' + bad.map((b) => '   - ' + b).join('\n'));

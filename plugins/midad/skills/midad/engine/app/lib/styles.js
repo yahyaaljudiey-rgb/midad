@@ -55,7 +55,7 @@ export function cleanSettings(input, { partial = false } = {}) {
     const h = s.headingColors || {};
     out.headingColors = { 1: hex(h[1], D.headingColors[1]), 2: hex(h[2], D.headingColors[2]), 3: hex(h[3], D.headingColors[3]), 4: hex(h[4], hex(h[2], D.headingColors[4])) };
   }
-  for (const k of ['matnBold', 'quranInMatn', 'hadithBold', 'footnotes', 'chapterNewPage', 'runningHead', 'frame', 'ornaments', 'matnQawluhu', 'mergeBroken', 'printReady', 'widowOrphan', 'runts', 'kashida']) {
+  for (const k of ['matnBold', 'quranInMatn', 'hadithBold', 'footnotes', 'chapterNewPage', 'runningHead', 'frame', 'ornaments', 'matnQawluhu', 'mergeBroken', 'printReady', 'widowOrphan', 'runts', 'kashida', 'lawh', 'lawhIdentity']) {
     put(k, bool(s[k], D[k] === undefined ? true : D[k]));
   }
   // ما يغيّر النص (المسافات والعريض): في البحث مطفأ ما لم يختره المستخدم صراحةً، وفي الكتاب كما كان

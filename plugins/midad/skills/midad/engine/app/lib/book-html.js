@@ -1,4 +1,5 @@
 // بناء مستند HTML للطباعة من نموذج الإخراج (لا يُطبع واجهة الموقع، بل مستند مستقل مبني من البيانات)
+import { lawhLayer } from './lawh-layer.js';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -40,6 +41,7 @@ function fontFaces(families, inline) {
  * @param {object} [o.print]      إعداد الطباعة (غير محفوظ، من محرر المالك). وإلا فإعداد أسلوبه أو إعداد الموقع.
  */
 export function buildBookHtml({ doc, settings: S, cover, baseUrl, extra = null, preview = false, origin = '', marks = null, print = null, editor = false, numStart = 0 }) {
+  if (S.lawh) extra = lawhLayer(S, extra);
   const extraCss = (extra && extra.css) || '';
   // أجزاء التصميم الجاهزة التي اختارها صاحب الأسلوب (مفاتيح معروفة): تنسيقها يُكتب هنا، بعد الأصل وقبل تنسيق البطاقة
   const partsCss = designCss(S.design, S);

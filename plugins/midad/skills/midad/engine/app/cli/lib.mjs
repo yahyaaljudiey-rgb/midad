@@ -60,7 +60,30 @@ export function pageProbe() {
     const notes = pg.querySelector('.notes');
     if (notes && notes.querySelector('.fn')) used += notes.getBoundingClientRect().height;
     const fill = box.height ? Math.round((Math.min(used, box.height) / box.height) * 100) : 0;
-    out.push({ i: i + 1, kind: pg.className.split(' ')[1] || '', part: pg.classList.contains('hs-partpg'), over, chars: text.length, fill, text: text.slice(0, 40) });
+    // السطر الممدود: فقرةٌ مكسورة في ذيل الصفحة (.brk) آخرُ سطرٍ منها كلمةٌ أو كلمتان، فيمدّها الضبط على عرض السطر كله
+    // (كان يقع حين يُقاس النص بخطٍّ بديل ثم يُرسم بخطه)
+    let stretch = '';
+    const last = flow && flow.querySelector(':scope > p.p.brk:last-of-type');
+    if (last) {
+      const words = [];
+      const tw = document.createTreeWalker(last, NodeFilter.SHOW_TEXT);
+      for (let n = tw.nextNode(); n; n = tw.nextNode()) {
+        const re = /\S+/g;
+        let m;
+        while ((m = re.exec(n.data))) {
+          const r = document.createRange();
+          r.setStart(n, m.index);
+          r.setEnd(n, m.index + m[0].length);
+          const rc = r.getClientRects();
+          if (rc.length) words.push({ t: m[0], b: rc[rc.length - 1].bottom });
+        }
+      }
+      const lb = Math.max(...words.map((w) => w.b));
+      const lh = parseFloat(getComputedStyle(last).lineHeight) || 20;
+      const onLast = words.filter((w) => w.b > lb - lh * 0.5);
+      if (words.length > onLast.length && onLast.length <= 2) stretch = onLast.map((w) => w.t).join(' ');
+    }
+    out.push({ i: i + 1, kind: pg.className.split(' ')[1] || '', part: pg.classList.contains('hs-partpg'), over, chars: text.length, fill, stretch, text: text.slice(0, 40) });
   }
   return out;
 }
@@ -84,6 +107,7 @@ export function qualityIssues(pp) {
     // صفحةٌ ثلثها أو أقل ممتلئ ثم صفحةٌ جديدة (باب أو حديث يبدأ صفحة): ليست عيباً في التنضيد، لكنها تُراجع
     // (كثرتها تعني أن «كل قسمٍ في صفحة» يهدر الورق: sharhEnd=ornament أو chapterNewPage=false)
     sparse: content.filter((p) => p.chars >= 30 && !p.part && p.i !== lastContent && p.fill > 0 && p.fill <= 33),
+    stretched: content.filter((p) => p.stretch),
   };
 }
 

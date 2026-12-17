@@ -2277,6 +2277,8 @@ function renderSettingsUI() {
   $('#widowOrphan').checked = s.widowOrphan !== false;
   $('#runts').checked = s.runts !== false;
   $('#kashida').checked = s.kashida !== false;
+  $('#lawh').checked = s.lawh === true;
+  $('#lawhIdentity').checked = s.lawhIdentity !== false;
   // البحث: ما يغيّر النص مطفأ ما لم يُختر، والعناوين كما في قالبه؛ والكتاب: قول النبي ﷺ عريضاً والتقسيم العلمي أصلاً
   const rsch = isResearchSettings(s);
   $('#typoRules').checked = s.typoRules === true;
@@ -2610,6 +2612,8 @@ bind('#runningHead', (t) => (state.settings.runningHead = t.checked));
 bind('#widowOrphan', (t) => (state.settings.widowOrphan = t.checked));
 bind('#runts', (t) => (state.settings.runts = t.checked));
 bind('#kashida', (t) => (state.settings.kashida = t.checked));
+bind('#lawh', (t) => (state.settings.lawh = t.checked));
+bind('#lawhIdentity', (t) => (state.settings.lawhIdentity = t.checked));
 bind('#typoRules', (t) => (state.settings.typoRules = t.checked));
 bind('#spaceCollapse', (t) => (state.settings.spaceCollapse = t.checked));
 bind('#nabawiBold', (t) => (state.settings.nabawiBold = t.checked));

@@ -1815,7 +1815,9 @@
 
   /* ------------------------------------------------------------ التشغيل */
   async function run() {
-    const fams = [S.fonts.body, S.fonts.heading, S.fonts.cover, S.fonts.names || 'Aref Ruqaa', ...(Array.isArray(OPTS.fonts) ? OPTS.fonts : [])];
+    // كل خطوط الأسلوب (ومنها خط القرآن والمتن والعناوين بأدوارها): ما لم يُحمَّل قبل القياس قيس بخطٍّ بديل
+    // ثم رُسم بخطه، فتنكسر الأسطر بعد التوزيع (مقطعٌ ينتهي بكلمتين ممدودتين في ذيل الصفحة)
+    const fams = [...new Set([S.fonts.body, S.fonts.heading, S.fonts.cover, S.fonts.names || 'Aref Ruqaa', ...Object.values(S.fonts || {}), ...(Array.isArray(OPTS.fonts) ? OPTS.fonts : [])].filter((f) => typeof f === 'string' && f))];
     const loads = [];
     for (const f of fams) {
       loads.push(document.fonts.load('400 16px "' + f + '"', 'بسم الله'));
@@ -2045,7 +2047,11 @@
         const el = headingEl(b, vars);
         emit('block', el, b);
         // العنوان لا يبقى وحيداً في أسفل الصفحة: معه سطران مما بعده (والمبحث في النظام المعتمد ثلاثة)
-        placeAtomic(el, LINE_H * (hr === 'h2' ? 3 : 2));
+        // وإن تلاه عنوانٌ آخر (باب ففصل) حُجز له أيضاً، وإلا بقي الأول وحده في الذيل؛
+        // وسطرٌ زائد لأن الفقرة بعده لا تبدأ بسطرٍ واحد في ذيل الصفحة (منع اليتيم) ولها فراغٌ قبلها
+        const nx = DOC.blocks[bi + 1];
+        const nxHead = nx && nx.type === 'heading' ? LINE_H * 3 : 0;
+        placeAtomic(el, LINE_H * (hr === 'h2' ? 4 : 3) + nxHead);
         cur.headings.push(b);
         b.pageIndex = pages.indexOf(cur);
       } else if (b.type === 'para') {
@@ -2398,17 +2404,20 @@
     // رأس الصفحة (عنوان الكتاب/الباب) وأرقام الصفحات
     let chapter = '';
     let section = '';
+    let chNo = 0; // رقم الباب الجاري: صنف الصفحة ch-N (لهوية كل باب في «لمسات لَوح»)
     for (const p of contentPages) {
       const opens = p.flow.firstChild && ((p.headings.some((h) => h.level === 1) && p.flow.firstChild.classList.contains('h1')) || p.flow.firstChild.classList.contains('hs-part') || p.flow.firstChild.classList.contains('hs-ch'));
       const startChapter = chapter;
       for (const h of p.headings) {
         if (h.level === 1) {
           chapter = h.text;
+          chNo++;
           section = '';
         } else if (h.level === 2) section = h.text;
       }
       // سياق الصفحة لقوالب الرأس والرقم والزخرفة: اسم الكتاب والباب والفصل الجاريين
       p.ctx = { chapter: chapter || startChapter, section };
+      if (chNo) p.el.classList.add('ch-' + chNo);
       if (opens) p.el.classList.add('opens');
       if (S.runningHead && !opens && p.flow.childElementCount) {
         const rh = p.el.querySelector('.rh');
