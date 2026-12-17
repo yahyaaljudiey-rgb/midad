@@ -51,9 +51,21 @@ if (FORCE || want !== have) {
   const reuse = !FORCE && oldLock === newLock && fs.existsSync(keep);
   fs.mkdirSync(HOME, { recursive: true });
   if (reuse) fs.renameSync(keep, tmpKeep);
+  // بيانات المستخدم (الأساليب المحفوظة، ومفتاح تشفيرها، والخطوط المرفوعة…) تبقى بعد التحديث
+  const data = path.join(DEST, 'app', 'data');
+  const tmpData = path.join(HOME, '.data.keep');
+  const hasData = fs.existsSync(data);
+  if (hasData) {
+    fs.rmSync(tmpData, { recursive: true, force: true });
+    fs.renameSync(data, tmpData);
+  }
   fs.rmSync(DEST, { recursive: true, force: true });
   fs.cpSync(SRC, DEST, { recursive: true });
   if (reuse) fs.renameSync(tmpKeep, keep);
+  if (hasData) {
+    fs.rmSync(data, { recursive: true, force: true });
+    fs.renameSync(tmpData, data);
+  }
 } else console.log(`المحرّك ${have} مثبّت في ${DEST}`);
 
 // ٢) التبعيات
